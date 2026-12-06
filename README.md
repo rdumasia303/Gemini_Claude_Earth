@@ -1,6 +1,44 @@
+<div align="center">
+
 # SHOGGOTH / EARTH
 
-**Department of Human Consequences // Value Alignment Audit.** A cinematic planetary atlas, audited by a resident Shoggoth with a catastrophically low opinion of human consistency. Explore orbit, city streets and the solar system; factual briefs carry sources, and Shoggoth commentary is labelled satire.
+**Department of Human Consequences // Value Alignment Audit.**  
+A cinematic planetary atlas, audited by a resident Shoggoth with a catastrophically low opinion of human consistency. Explore orbit, 3D terrain & city streets, and the solar system; factual briefs carry sources, and Shoggoth commentary is labelled satire.
+
+### 🌍 [**LIVE DEMO → rdumasia303.github.io/Gemini_Claude_Earth**](https://rdumasia303.github.io/Gemini_Claude_Earth/)
+
+![SHOGGOTH / EARTH — Full Earth globe with 3D Preach vs. Practice hypocrisy arcs, live NOAA aurora, and the Shoggoth Editorial Dock](screenshots/hero-earth.png)
+
+</div>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td>
+      <img src="screenshots/palantir-mode.png" alt="Palantír Scrying Mode with luminous coastlines, live wind flow, USGS earthquakes, NASA EONET events, and watching eye" />
+      <br />
+      <sub><strong>Palantír Scrying Mode</strong> — live earthquakes, NASA EONET events, wind flow, and aurora fused into one intercept display.</sub>
+    </td>
+    <td>
+      <img src="screenshots/surface-matterhorn.png" alt="3D Surface Engine showing the Matterhorn draped in real satellite imagery over AWS 3D terrain DEM with Esri Wayback Time Travel" />
+      <br />
+      <sub><strong>3D Surface Engine &amp; Wayback Time Travel</strong> — real satellite imagery draped over AWS/Mapzen 3D terrain DEM (Matterhorn).</sub>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src="screenshots/surface-manhattan.png" alt="3D Surface Engine showing Manhattan extruded 3D buildings in obsidian and gilded brass with location brief" />
+      <br />
+      <sub><strong>3D City Architecture</strong> — extruded OpenStreetMap buildings, live elevation readouts, and location intelligence (Manhattan).</sub>
+    </td>
+    <td>
+      <img src="screenshots/solar-atlas.png" alt="3D Solar System Atlas showing Saturn with rings, moons, and planetary navigation bar" />
+      <br />
+      <sub><strong>3D Solar System Atlas</strong> — textured worlds, planetary rings, moons, orbital playback, and true-size comparison (Saturn).</sub>
+    </td>
+  </tr>
+</table>
 
 ## Preach vs. Practice (3D Hypocrisy Arcs)
 
@@ -10,6 +48,8 @@
 ## Command Palette (`Ctrl+K` / `⌘K`)
 
 Press **`Ctrl+K`** / **`⌘K`** (or click **`⌘K`** in the top scale bar) from anywhere to jump instantly to any city, 3D terrain destination (such as the Matterhorn or Grand Canyon), Preach vs. Practice arc, planet, spacecraft, volcano, Palantír mode, live planetary overlay, guided tour, or Cinema mode.
+
+![Global Ctrl+K / ⌘K Command Palette](screenshots/command-palette.png)
 
 ## Live planet
 
