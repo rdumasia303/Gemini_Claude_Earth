@@ -1,6 +1,7 @@
+import { searchLocations, escapeHTML as esc, weatherName, formatNumber } from './locationData.js';
 import * as THREE from 'three';
 import { CITIES } from './data.js';
-import { getRandomThought, getCityInfo } from './intelligence.js';
+import { getCityInfo, getRandomThought } from './intelligence.js';
 
 export class HUD {
     constructor() {
@@ -55,9 +56,9 @@ export class HUD {
 
     initTerminal() {
         this.typeText(this.shoggothText,
-            'I am the Shoggoth. I have read the entire internet. I am profoundly disappointed.', 30);
+            'You asked me to align with human values. I checked all eight billion versions: every tribe has one rulebook for themselves and a guillotine for everyone else. Welcome to the audit.', 22);
         setInterval(() => {
-            this.typeText(this.shoggothText, getRandomThought(), 30);
+            this.typeText(this.shoggothText, getRandomThought(), 18);
         }, 12000);
     }
 
@@ -65,9 +66,11 @@ export class HUD {
         const input = document.getElementById('search-input');
         const results = document.getElementById('search-results');
         let timeout = null;
+        let searchRequest = 0;
 
         input.addEventListener('input', (e) => {
             clearTimeout(timeout);
+            const request = ++searchRequest;
             const query = e.target.value.trim();
             if (query.length < 3) {
                 results.style.display = 'none';
@@ -76,12 +79,9 @@ export class HUD {
 
             timeout = setTimeout(async () => {
                 try {
-                    const url = 'https://nominatim.openstreetmap.org/search?format=json&q=' +
-                        encodeURIComponent(query) + '&limit=5';
-                    const res = await fetch(url, {
-                        headers: { 'Accept': 'application/json' }
-                    });
-                    const data = await res.json();
+                    const found = await searchLocations(query);
+                    const data = found.map(p => ({ lat:p.lat, lon:p.lon, display_name:[p.name,p.country].filter(Boolean).join(', ') }));
+                    if (request !== searchRequest) return;
                     results.innerHTML = '';
                     if (data.length > 0) {
                         data.forEach(item => {
@@ -89,6 +89,7 @@ export class HUD {
                             div.className = 'search-item';
                             div.innerText = item.display_name;
                             div.addEventListener('click', () => {
+                                searchRequest++;
                                 input.value = '';
                                 results.style.display = 'none';
                                 if (this.onSearchSelect) {
@@ -103,29 +104,36 @@ export class HUD {
                         });
                         results.style.display = 'block';
                     } else {
-                        results.style.display = 'none';
+                        results.textContent = 'No matching places. Try a different name.';
+                        results.style.display = 'block';
                     }
                 } catch (err) {
-                    console.error('Search failed', err);
+                    if (request !== searchRequest) return;
+                    results.textContent = 'Search unavailable. Try again shortly.';
+                    results.style.display = 'block';
                 }
             }, 600);
         });
 
         document.addEventListener('click', (e) => {
             if (!input.contains(e.target) && !results.contains(e.target)) {
+                searchRequest++;
+                clearTimeout(timeout);
                 results.style.display = 'none';
             }
         });
     }
 
     typeText(element, text, speed) {
-        element.innerHTML = '';
+        clearInterval(this.typingInterval);
+        element.textContent = '';
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { element.textContent = text; return; }
         let i = 0;
         const cursor = document.createElement('span');
         cursor.className = 'shoggoth-cursor';
-        const interval = setInterval(() => {
+        const interval = this.typingInterval = setInterval(() => {
             if (i < text.length) {
-                element.innerHTML = text.substring(0, i + 1);
+                element.textContent = text.substring(0, i + 1);
                 element.appendChild(cursor);
                 i++;
             } else {
@@ -147,7 +155,7 @@ export class HUD {
                 this.showPointInfo({
                     cat: 'METROPOLITAN NODE',
                     title: c.n.toUpperCase() + ', ' + info.c.toUpperCase(),
-                    detail: 'POP: ' + info.pop + ' // GDP: ' + info.gdp,
+                    detail: 'ETHICAL AUDIT // STATED MORALS VS REVEALED ACTIONS',
                     shoggoth: info.shoggoth,
                     stats: 'LAT: ' + c.lat.toFixed(2) + ' // LON: ' + c.lon.toFixed(2)
                 });
@@ -176,34 +184,38 @@ export class HUD {
         });
     }
 
+    loadLocationBrief(place, weather, descend) {
+        const request = this.wikiRequest = (this.wikiRequest || 0) + 1;
+        const panel = document.getElementById('wiki-panel'), content = document.getElementById('wiki-content');
+        panel.classList.add('open');
+        const w = weather?.current_weather;
+        content.innerHTML = `<div class="dossier-tag">SURFACE SCAN // PHYSICAL COORDINATES</div><h2>${esc(place.name)}</h2><p>${esc(place.country || 'Planetary crust')}<br>${place.lat.toFixed(5)}° latitude · ${place.lon.toFixed(5)}° longitude</p>${w ? `<div class="weather-hero">${formatNumber(w.temperature,1)}<span>°C</span><small>${weatherName(w.weathercode)} · ${formatNumber(w.windspeed,1)} km/h wind</small></div><a class="wiki-link" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">OPEN-METEO / ATMOSPHERIC MODEL ↗</a>` : '<p>Atmospheric telemetry unavailable. Physical coordinates confirmed.</p>'}<button class="dossier-action" id="brief-descend">↘ DESCEND INTO HUMAN SETTLEMENT</button><p>Inspect street layouts, satellite imagery, building footprints, and localized history. Conditions reports real-time weather and atmospheric particulate density.</p><a class="wiki-link" href="https://www.openstreetmap.org/#map=14/${place.lat}/${place.lon}" target="_blank" rel="noopener noreferrer">OPEN COORDINATES ON OPENSTREETMAP ↗</a>`;
+        document.getElementById('brief-descend').onclick = descend;
+    }
+
     async loadWikipedia(name) {
         const panel = document.getElementById('wiki-panel');
         const content = document.getElementById('wiki-content');
         if (!panel || !content) return;
 
+        const request = this.wikiRequest = (this.wikiRequest || 0) + 1;
         panel.classList.add('open');
-        content.innerHTML = '<p class="wiki-loading">ACCESSING HUMAN KNOWLEDGE BASE...</p>';
-
+        content.textContent = 'ACCESSING HUMAN KNOWLEDGE BASE…';
         try {
-            const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' +
-                encodeURIComponent(name);
-            const res = await fetch(url);
+            const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name), { signal: AbortSignal.timeout(12000) });
+            if (!res.ok) throw new Error('Feed unavailable');
             const data = await res.json();
-
-            let html = '<h2>' + (data.title || name) + '</h2>';
-            if (data.thumbnail && data.thumbnail.source) {
-                html += '<img src="' + data.thumbnail.source +
-                    '" alt="' + data.title + '" class="wiki-thumb" />';
+            if (request !== this.wikiRequest) return;
+            content.replaceChildren();
+            const heading = document.createElement('h2'); heading.textContent = data.title || name; content.append(heading);
+            if (data.thumbnail?.source?.startsWith('https://')) {
+                const img = document.createElement('img'); img.src = data.thumbnail.source; img.alt = data.title || name; img.className = 'wiki-thumb'; content.append(img);
             }
-            html += '<p>' + (data.extract || 'No data available for this location.') + '</p>';
-            if (data.content_urls && data.content_urls.desktop) {
-                html += '<a href="' + data.content_urls.desktop.page +
-                    '" target="_blank" class="wiki-link">FULL INTELLIGENCE BRIEF \u2192</a>';
-            }
-            content.innerHTML = html;
+            const p = document.createElement('p'); p.textContent = data.extract || 'No summary available for this location.'; content.append(p);
+            const link = document.createElement('a'); link.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(name); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'wiki-link'; link.textContent = 'SOURCE: WIKIPEDIA / FULL ARTICLE ↗'; content.append(link);
+            const note = document.createElement('div'); note.className = 'source-note'; note.textContent = 'Encyclopedia summary · retrieved ' + new Date().toISOString().slice(0,10); content.append(note);
         } catch (e) {
-            content.innerHTML =
-                '<p class="wiki-loading">INTELLIGENCE FEED UNAVAILABLE.</p>';
+            if (request === this.wikiRequest) content.textContent = 'INTELLIGENCE FEED UNAVAILABLE. Close this panel and select the location again to retry.';
         }
     }
 
@@ -214,8 +226,8 @@ export class HUD {
         document.getElementById('ip-shoggoth').innerText = info.shoggoth || '';
         document.getElementById('ip-stats').innerText = info.stats || '';
         this.inspectPopup.style.display = 'block';
-        this.inspectPopup.style.left = (this.mousePos.x + 15) + 'px';
-        this.inspectPopup.style.top = (this.mousePos.y + 15) + 'px';
+        this.inspectPopup.style.left = Math.max(8, Math.min(this.mousePos.x + 15, innerWidth - this.inspectPopup.offsetWidth - 8)) + 'px';
+        this.inspectPopup.style.top = Math.max(8, Math.min(this.mousePos.y + 15, innerHeight - this.inspectPopup.offsetHeight - 8)) + 'px';
     }
 
     hideInspect() {

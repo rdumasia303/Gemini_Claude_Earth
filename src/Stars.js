@@ -115,7 +115,10 @@ const CONSTELLATIONS = {
 export class Stellarium {
     constructor(scene) {
         this.scene = scene;
-        this.radius = 70; // inside the milky way skybox (80)
+        // A camera-centred distant sky, never a shell the camera can leave.
+        this.radius = 1e7;
+        this.group = new THREE.Group();
+        scene.add(this.group);
         this.starMap = {};
 
         this.createStars();
@@ -154,15 +157,15 @@ export class Stellarium {
         geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
 
         const mat = new THREE.PointsMaterial({
-            size: 0.5,
-            sizeAttenuation: true,
+            size: 3,
+            sizeAttenuation: false,
             vertexColors: true,
             transparent: true,
             opacity: 0.9,
             depthWrite: false
         });
 
-        this.scene.add(new THREE.Points(geo, mat));
+        this.group.add(new THREE.Points(geo, mat));
     }
 
     createRandomField() {
@@ -196,15 +199,15 @@ export class Stellarium {
         geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
 
         const mat = new THREE.PointsMaterial({
-            size: 0.15,
-            sizeAttenuation: true,
+            size: 1,
+            sizeAttenuation: false,
             vertexColors: true,
             transparent: true,
             opacity: 0.5,
             depthWrite: false
         });
 
-        this.scene.add(new THREE.Points(geo, mat));
+        this.group.add(new THREE.Points(geo, mat));
     }
 
     createConstellationLines() {
@@ -226,7 +229,7 @@ export class Stellarium {
                     transparent: true,
                     opacity: 0.25
                 });
-                this.scene.add(new THREE.LineSegments(geo, mat));
+                this.group.add(new THREE.LineSegments(geo, mat));
             }
         });
     }
@@ -250,6 +253,12 @@ export class Stellarium {
         });
     }
 
+    update(camera) {
+        camera.getWorldPosition(this.group.position);
+        this.scene.worldToLocal(this.group.position);
+        this.group.updateMatrixWorld(true);
+    }
+
     updateLabels(camera) {
         if (!this.starLabels) return;
 
@@ -269,7 +278,7 @@ export class Stellarium {
 
             // Stars rotate with the scene — project their *world* position, not the
             // static catalog position, or labels drift off their stars
-            tempVec.copy(s.pos).applyMatrix4(this.scene.matrixWorld);
+            tempVec.copy(s.pos).applyMatrix4(this.group.matrixWorld);
             tempVec.project(camera);
 
             if (tempVec.z > 1) {

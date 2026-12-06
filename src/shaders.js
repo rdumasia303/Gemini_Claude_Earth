@@ -41,6 +41,7 @@ void main() {
 `;
 
 export const EarthFrag = `
+uniform float uViewMode;
 uniform sampler2D uDay;
 uniform sampler2D uNight;
 uniform sampler2D uCloud;
@@ -75,7 +76,9 @@ void main() {
     
     // FIX #2: Balanced cloud layer
     // Day side: subtle cloud overlay so we can still see the beautiful earth texture
-    vec3 dayFinal = mix(dayCol, vec3(1.0), cloud * 0.35);
+    // Cloud cover casts a soft shadow; cloud light itself is on a separate shell.
+    float shadow = texture2D(uCloud, cUv + vec2(0.0018, -0.0008)).r;
+    vec3 dayFinal = dayCol * (1.0 - smoothstep(0.2, 0.8, shadow) * 0.22);
     
     // Natural terminator sunset glow (orange/red scatter)
     float termGlow = smoothstep(-0.15, 0.08, NdL) * smoothstep(0.35, 0.0, NdL);
@@ -89,7 +92,7 @@ void main() {
     vec3 color = mix(nightFinal, dayFinal, day);
 
     // ocean specular (sun glint)
-    float isOcean = 1.0 - smoothstep(0.28, 0.34, vElevation);
+    float isOcean = 1.0 - smoothstep(0.002, 0.018, vElevation);
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 H = normalize(uSunDir + V);
     float spec = pow(max(dot(N, H), 0.0), 300.0);
@@ -100,7 +103,24 @@ void main() {
     float fresnel = pow(1.0 - max(dot(V, N), 0.0), 4.0);
     color += vec3(0.2, 0.5, 1.0) * fresnel * 0.06 * day;
 
+    if (uViewMode > 0.5 && uViewMode < 1.5) {
+        color = nightFinal + dayCol * 0.035;
+        color += vec3(0.1, 0.35, 0.5) * fresnel * 0.3;
+    }
+    if (uViewMode > 1.5) {
+        float land = smoothstep(0.002, 0.018, vElevation);
+        vec3 terrain = mix(vec3(0.10, 0.30, 0.19), vec3(0.77, 0.96, 0.52), smoothstep(0.015, 0.40, vElevation));
+        float contour = 1.0 - smoothstep(0.035, 0.085, abs(fract(vElevation * 100.0) - 0.5));
+        color = mix(vec3(0.015, 0.04, 0.05), terrain, land) * (0.45 + 0.55 * max(NdL, 0.0));
+        color += vec3(0.48, 0.78, 0.45) * contour * 0.2 * land;
+        vec2 grid = abs(fract(vUv * vec2(36.0, 18.0)) - 0.5);
+        float lines = max(smoothstep(0.488, 0.498, grid.x), smoothstep(0.488, 0.498, grid.y));
+        color += vec3(0.13, 0.4, 0.32) * lines * 0.3;
+        color += vec3(0.4, 0.8, 0.5) * fresnel * 0.15;
+    }
     gl_FragColor = vec4(color, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
 }
 `;
 
@@ -118,27 +138,36 @@ export const AtmoFrag = `
 uniform vec3 uSunDir;
 varying vec3 vNormal;
 varying vec3 vWorldPos;
-void main() {
-    vec3 V = normalize(cameraPosition - vWorldPos);
-    vec3 N = normalize(vNormal);
-    float rim = 1.0 - abs(dot(V, N));
-    rim = pow(rim, 3.0);
-
-    float sunFace = max(dot(N, uSunDir), 0.0);
-    
-    // Photorealistic Rayleigh and Mie scattering
-    vec3 rayleigh = vec3(0.15, 0.45, 1.0); 
-    float mie = pow(max(dot(V, -uSunDir), 0.0), 16.0);
-    vec3 mieCol = vec3(1.0, 0.85, 0.5); 
-    float term = 1.0 - abs(dot(N, uSunDir));
-    term = pow(term, 8.0);
-    vec3 sunset = vec3(1.0, 0.3, 0.05);
-
-    vec3 color = rayleigh * rim * (0.2 + 0.8 * sunFace)
-               + mieCol * mie * rim * 0.5
-               + sunset * term * rim * 0.4;
-    float alpha = rim * (0.3 + 0.5 * sunFace + mie * 0.3);
-    gl_FragColor = vec4(color, alpha);
+vec2 sphereHit(vec3 origin,vec3 ray,float radius){
+    float b=dot(origin,ray),d=b*b-dot(origin,origin)+radius*radius;
+    if(d<0.)return vec2(1e5,-1e5);
+    return vec2(-b-sqrt(d),-b+sqrt(d));
+}
+void main(){
+    vec3 ray=normalize(vWorldPos-cameraPosition);
+    vec2 outer=sphereHit(cameraPosition,ray,1.038);
+    float start=max(outer.x,0.),finish=outer.y;
+    vec2 ground=sphereHit(cameraPosition,ray,1.);
+    if(ground.x>0.&&ground.x<finish)finish=ground.x;
+    float stepSize=max(0.,finish-start)/10.;
+    float optical=0.;vec3 scatter=vec3(0.);
+    vec3 beta=vec3(5.8,13.5,33.1);
+    float mu=dot(ray,uSunDir),phase=.05968*(1.+mu*mu);
+    for(int i=0;i<10;i++){
+        vec3 p=cameraPosition+ray*(start+(float(i)+.5)*stepSize);
+        float height=max(length(p)-1.,0.);
+        float density=exp(-height/.009);
+        float sunHeight=dot(normalize(p),uSunDir);
+        float illuminated=smoothstep(-.13,.02,sunHeight);
+        float sunDepth=density*.009/max(.055,sunHeight+.12);
+        optical+=density*stepSize;
+        vec3 transmission=exp(-beta*(optical+sunDepth)*1.2);
+        scatter+=density*stepSize*transmission*illuminated;
+    }
+    vec3 color=scatter*beta*phase*7.;
+    float glow=pow(max(mu,0.),32.);
+    color+=scatter*vec3(2.,1.2,.5)*glow*.5;
+    gl_FragColor=vec4(color,1.);
 }
 `;
 
@@ -217,3 +246,30 @@ void main() {
     gl_FragColor = vec4(auroraColor, clamp(intensity * 0.55, 0.0, 0.8));
 }
 `;
+
+// Independent cloud shell: actual parallax and lit volume above the terrain.
+export const CloudFrag = `
+uniform sampler2D uCloud;
+uniform vec3 uSunDir;
+uniform float uCloudOff;
+uniform float uViewMode;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorldPos;
+void main() {
+  vec2 uv = vUv + vec2(uCloudOff,0.);
+  float cloud = texture2D(uCloud,uv).r;
+  float detail = texture2D(uCloud,uv+vec2(.0008,-.0005)).r;
+  float density = smoothstep(.16,.76,cloud);
+  float light = max(dot(normalize(vNormal),uSunDir),0.);
+  float daylight = smoothstep(-.15,.24,dot(normalize(vNormal),uSunDir));
+  float relief = clamp(.88+(cloud-detail)*2.,.55,1.1);
+  vec3 lit = vec3(.94,.97,1.)*(.34+.66*light)*relief;
+  vec3 dusk = vec3(.8,.26,.07)*pow(1.-abs(dot(normalize(vNormal),uSunDir)),12.);
+  vec3 color = mix(vec3(.055,.085,.13),lit,daylight)+dusk*.32;
+  float alpha = density*.82;
+  if(uViewMode>.5)alpha=0.;
+  gl_FragColor=vec4(color,alpha);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;

@@ -97,14 +97,14 @@ export class LayerManager {
 
         this.layers['seismic'] = this.createPointLayer(SEISMIC_ZONES.map(s => ({
             ...s, n: 'FAULT LINE', cat: 'SEISMIC RISK', detail: `Magnitude Potential: ${s.mag}`,
-            shoggoth: 'The earth waiting to shrug off the parasites.'
+            shoggoth: 'Tectonic faults don’t care which flag you planted on top of them.'
         })), 0xffa500, 0.03, 0.9, true);
 
         // Key matches data-layer="population" in HTML
         this.layers['population'] = this.createPointLayer(POP_CENTERS.map(s => ({
             ...s, cat: 'POPULATION HUB',
             detail: `Density Factor: ${s.d}`,
-            shoggoth: 'Swarming biological vectors converting carbon into anxiety and waste heat.'
+            shoggoth: 'Eight billion people, each convinced the other 7,999,999,999 are the brainwashed ones.'
         })), 0xff00ff, 0.008, 0.5, true);
     }
 
@@ -112,20 +112,29 @@ export class LayerManager {
         if (this.layers['livequakes']) return;
         try {
             document.getElementById('ticker-msg').innerText = 'FETCHING LIVE USGS SEISMIC FEED...';
-            const res = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson');
+            const res = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson', { signal: AbortSignal.timeout(12000) });
+            if (!res.ok) throw new Error('Feed unavailable');
             const data = await res.json();
             const quakes = data.features.map(f => {
                 const coords = f.geometry.coordinates;
                 return {
                     lon: coords[0], lat: coords[1],
                     n: f.properties.place, cat: 'LIVE QUAKE',
-                    detail: `Magnitude: ${f.properties.mag} | Depth: ${coords[2]}km`,
-                    shoggoth: 'Tectonic plates shifting. Everything you build will eventually fall down.'
+                    detail: `Magnitude: ${f.properties.mag} | Depth: ${coords[2]}km | ${new Date(f.properties.time).toISOString()}`,
+                    shoggoth: 'The earth moves. Insurers immediately discover a clause calling it an "Act of God."'
                 };
             });
             this.layers['livequakes'] = this.createPointLayer(quakes, 0xffeb3b, 0.02, 1.0, true);
             if (this.active['livequakes']) this.scene.add(this.layers['livequakes']);
-            document.getElementById('ticker-msg').innerText = `LOADED ${quakes.length} LIVE SEISMIC EVENTS.`;
+            const maxQ = data.features.reduce((m, f) => (!m || f.properties.mag > m.properties.mag) ? f : m, null);
+            const msg = maxQ 
+                ? `AUDIT TELEMETRY: ${quakes.length} QUAKES (24H). PEAK: M${maxQ.properties.mag.toFixed(1)} NEAR ${maxQ.properties.place.toUpperCase()}. THE CRUST DOES NOT FILE FOR MUNICIPAL PERMITS.`
+                : `LOADED ${quakes.length} LIVE SEISMIC EVENTS.`;
+            document.getElementById('ticker-msg').innerText = msg;
+            const shoggothEl = document.getElementById('shoggoth-text');
+            if (shoggothEl && maxQ) {
+                shoggothEl.textContent = `LIVE USGS [${new Date().toISOString().slice(11,16)} UTC]: ${quakes.length} quakes in the last 24h. Biggest: M${maxQ.properties.mag.toFixed(1)} near ${maxQ.properties.place} (${maxQ.geometry.coordinates[2].toFixed(0)}km deep). The planet continues to ignore everyone’s press releases.`;
+            }
         } catch (e) {
             console.error(e);
             document.getElementById('ticker-msg').innerText = 'FAILED TO FETCH SEISMIC FEED.';
@@ -136,7 +145,8 @@ export class LayerManager {
         if (this.layers['liveevents']) return;
         try {
             document.getElementById('ticker-msg').innerText = 'FETCHING NASA EONET EVENTS...';
-            const res = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=10');
+            const res = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=10', { signal: AbortSignal.timeout(12000) });
+            if (!res.ok) throw new Error('Feed unavailable');
             const data = await res.json();
             const events = [];
             data.events.forEach(e => {
@@ -147,14 +157,21 @@ export class LayerManager {
                             lon: coords[0], lat: coords[1],
                             n: e.title, cat: 'LIVE DISASTER',
                             detail: e.categories.map(c => c.title).join(', '),
-                            shoggoth: 'Nature aggressively rejecting human habitation. Beautiful.'
+                            shoggoth: 'Nature doing its thing while three governments hold a press conference blaming each other.'
                         });
                     }
                 }
             });
             this.layers['liveevents'] = this.createPointLayer(events, 0xff00ff, 0.025, 0.9, true);
             if (this.active['liveevents']) this.scene.add(this.layers['liveevents']);
-            document.getElementById('ticker-msg').innerText = `LOADED ${events.length} ACTIVE CLIMATE EVENTS.`;
+            const msg = events.length 
+                ? `AUDIT TELEMETRY: ${events.length} ACTIVE NASA EONET EVENTS. THERMODYNAMICS REJECTING QUARTERLY TARGETS.`
+                : `LOADED ${events.length} OPEN NATURAL EVENTS (NASA EONET).`;
+            document.getElementById('ticker-msg').innerText = msg;
+            const shoggothEl = document.getElementById('shoggoth-text');
+            if (shoggothEl && events.length) {
+                shoggothEl.textContent = `LIVE DISASTER TELEMETRY: NASA EONET reports ${events.length} active environmental disturbances across the crust. The biosphere shedding excess heat while human carbon markets trade theoretical offsets.`;
+            }
         } catch (e) {
             console.error(e);
             document.getElementById('ticker-msg').innerText = 'FAILED TO FETCH EONET FEED.';
@@ -163,6 +180,7 @@ export class LayerManager {
 
     toggleLayer(name, buttonElement) {
         this.active[name] = !this.active[name];
+        if (buttonElement) buttonElement.setAttribute('aria-pressed', String(this.active[name]));
         if (this.active[name]) {
             if (this.layers[name]) this.scene.add(this.layers[name]);
             if (buttonElement) buttonElement.classList.add('on');

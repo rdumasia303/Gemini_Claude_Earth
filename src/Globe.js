@@ -1,171 +1,58 @@
+import { logMaterial } from './logMaterial.js';
 import * as THREE from 'three';
-import { EarthVert, EarthFrag, AtmoVert, AtmoFrag, AuroraVert, AuroraFrag } from './shaders.js';
+import { createSolarStar } from './SolarStar.js';
+import { createPolarLight } from './PolarLight.js';
+import { terrainVertex, terrainFragment, shellVertex, cloudVertex, cloudFragment, atmosphereFragment } from './globeShaders.js';
+import { LITE_GRAPHICS, loadSharedTexture, shareTexture } from './textureCache.js';
 
-const R = 1.0;
-
+export function geoVector(lat, lon, radius=1) {
+  const phi=THREE.MathUtils.degToRad(90-lat),theta=THREE.MathUtils.degToRad(lon+180);
+  return new THREE.Vector3(-radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta));
+}
 export async function createGlobe(scene) {
-    const texLoader = new THREE.TextureLoader();
-
-    const base = import.meta.env.BASE_URL;
-    const [tDay, tNight, tCloud, tHeight, tMilkyWay] = await Promise.all([
-        texLoader.loadAsync(`${base}textures/earth_day_8k.jpg`).catch(() => texLoader.loadAsync(`${base}textures/earth_day_4k.jpg`)),
-        texLoader.loadAsync(`${base}textures/earth_night_8k.jpg`).catch(() => texLoader.loadAsync(`${base}textures/earth_night_4k.jpg`)),
-        texLoader.loadAsync(`${base}textures/earth_clouds_8k.jpg`).catch(() => texLoader.loadAsync(`${base}textures/earth_clouds.jpg`)),
-        texLoader.loadAsync(`${base}textures/earth_heightmap.png`),
-        texLoader.loadAsync(`${base}textures/milkyway_8k.jpg`).catch(() => texLoader.loadAsync(`${base}textures/milkyway.png`)).catch(() => null)
-    ]);
-
-    // Earth textures — ClampToEdge prevents seam
-    [tDay, tNight, tHeight].forEach(tex => {
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.anisotropy = 16;
-    });
-
-    // Cloud texture — RepeatWrapping on S axis so the cloud scroll doesn't seam
-    tCloud.wrapS = THREE.RepeatWrapping;
-    tCloud.wrapT = THREE.ClampToEdgeWrapping;
-    tCloud.minFilter = THREE.LinearMipmapLinearFilter;
-    tCloud.magFilter = THREE.LinearFilter;
-    tCloud.anisotropy = 8;
-
-    tDay.colorSpace = THREE.SRGBColorSpace;
-    tNight.colorSpace = THREE.SRGBColorSpace;
-    if (tMilkyWay) tMilkyWay.colorSpace = THREE.SRGBColorSpace;
-
-    // REAL-TIME SOLAR SYNC — subsolar point from current UTC (declination + hour angle),
-    // so the day/night terminator on the globe matches reality right now
-    function computeSunDir(date) {
-        const start = Date.UTC(date.getUTCFullYear(), 0, 0);
-        const doy = (date.getTime() - start) / 86400000;
-        const decl = -23.44 * Math.cos((2 * Math.PI / 365.24) * (doy + 10));
-        const utcH = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
-        const subLon = (12 - utcH) * 15;
-        const phi = (90 - decl) * Math.PI / 180;
-        const theta = (subLon + 180) * Math.PI / 180;
-        return new THREE.Vector3(
-            -Math.sin(phi) * Math.cos(theta),
-            Math.cos(phi),
-            Math.sin(phi) * Math.sin(theta)
-        ).normalize();
-    }
-    const sunDir = computeSunDir(new Date());
-
-    let milkyWay = null;
-    if (tMilkyWay) {
-        const mwGeo = new THREE.SphereGeometry(90, 64, 64);
-        const mwMat = new THREE.MeshBasicMaterial({
-            map: tMilkyWay,
-            side: THREE.BackSide,
-            depthWrite: false,
-            toneMapped: false,
-            fog: false
-        });
-        const mwMesh = new THREE.Mesh(mwGeo, mwMat);
-        mwMesh.rotation.z = Math.PI / 4;
-        mwMesh.rotation.x = Math.PI / 6;
-        mwMesh.renderOrder = -1;
-        scene.add(mwMesh);
-        milkyWay = mwMesh;
-    }
-
-    // Sun — bright emissive sphere
-    const sunGeo = new THREE.SphereGeometry(0.5, 32, 32);
-    // Try to load sun texture, fall back to emissive white
-    let sunMat;
-    try {
-        const sunTex = await texLoader.loadAsync(`${base}textures/sun_8k.jpg`);
-        sunTex.colorSpace = THREE.SRGBColorSpace;
-        sunMat = new THREE.MeshBasicMaterial({ map: sunTex });
-    } catch {
-        sunMat = new THREE.MeshBasicMaterial({ color: 0xffffee });
-    }
-    const sunMesh = new THREE.Mesh(sunGeo, sunMat);
-    sunMesh.position.copy(sunDir).multiplyScalar(20);
-    scene.add(sunMesh);
-
-    // Corona glow — additive radial sprite parented to the sun
-    const glowCanvas = document.createElement('canvas');
-    glowCanvas.width = glowCanvas.height = 256;
-    const gctx = glowCanvas.getContext('2d');
-    const grad = gctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grad.addColorStop(0.0, 'rgba(255,245,210,1)');
-    grad.addColorStop(0.25, 'rgba(255,210,120,0.55)');
-    grad.addColorStop(0.55, 'rgba(255,150,60,0.18)');
-    grad.addColorStop(1.0, 'rgba(255,120,40,0)');
-    gctx.fillStyle = grad;
-    gctx.fillRect(0, 0, 256, 256);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: new THREE.CanvasTexture(glowCanvas),
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        transparent: true
-    }));
-    glow.scale.set(4.5, 4.5, 1);
-    sunMesh.add(glow);
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
-    dirLight.position.copy(sunDir);
-    scene.add(dirLight);
-
-    const uniforms = {
-        uDay: { value: tDay },
-        uNight: { value: tNight },
-        uCloud: { value: tCloud },
-        uHeightMap: { value: tHeight },
-        // Own vector, NOT a reference to sunDir — main.js overwrites this uniform
-        // with the world-space sun direction every frame; sunDir must stay scene-local
-        uSunDir: { value: sunDir.clone() },
-        uCloudOff: { value: 0.0 },
-        uDisplaceScale: { value: 0.07 },
-        uDisplaceBias: { value: 0.3 }
-    };
-
-    const earthGeo = new THREE.SphereGeometry(R, 512, 256);
-    const earthMat = new THREE.ShaderMaterial({
-        vertexShader: EarthVert,
-        fragmentShader: EarthFrag,
-        uniforms: uniforms,
-        wireframe: false
-    });
-    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-
-    const atmoGeo = new THREE.SphereGeometry(R * 1.018, 128, 64);
-    const atmoMat = new THREE.ShaderMaterial({
-        vertexShader: AtmoVert,
-        fragmentShader: AtmoFrag,
-        uniforms: { uSunDir: uniforms.uSunDir },
-        transparent: true,
-        side: THREE.BackSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        depthTest: false
-    });
-    const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
-
-    const auroraGeo = new THREE.SphereGeometry(R * 1.025, 200, 100);
-    const auroraMat = new THREE.ShaderMaterial({
-        vertexShader: AuroraVert,
-        fragmentShader: AuroraFrag,
-        uniforms: { uTime: { value: 0.0 }, uSunDir: uniforms.uSunDir },
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-    });
-    const auroraMesh = new THREE.Mesh(auroraGeo, auroraMat);
-
-    scene.add(earthMesh);
-    scene.add(atmoMesh);
-    scene.add(auroraMesh);
-
-    function setSunFromDate(date) {
-        const d = computeSunDir(date);
-        sunDir.copy(d);
-        sunMesh.position.copy(d).multiplyScalar(20);
-        dirLight.position.copy(d);
-    }
-
-    return { earth: earthMesh, atmosphere: atmoMesh, aurora: auroraMesh, uniforms, sunDir, sunMesh, setSunFromDate, milkyWay };
+  const texture=(name,fallback)=>loadSharedTexture(name,fallback);
+  const [day,night,cloud,height,normal,sky,sunTexture]=await Promise.all([
+    texture('earth_day_8k.jpg','earth_day_4k.jpg'),texture('earth_night_8k.jpg','earth_night_4k.jpg'),texture('earth_clouds_8k.jpg','earth_clouds.jpg'),texture('earth_heightmap.png'),texture('earth_normal.png'),texture('milkyway_8k.jpg','milkyway.png').catch(()=>null),texture('sun_8k.jpg').catch(()=>null)
+  ]);
+  [day,night,height,normal,cloud].forEach(t=>{t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;});
+  [day,night,sky,sunTexture].filter(Boolean).forEach(t=>t.colorSpace=THREE.SRGBColorSpace);
+  // Normal/height/cloud textures are data, intentionally kept in linear space.
+  const sunDir=geoVector(18,-32).normalize();
+  const uniforms={uDay:{value:day},uNight:{value:night},uCloud:{value:cloud},uHeightMap:{value:height},uNormalMap:{value:normal},uSunDir:{value:sunDir.clone()},uCloudOff:{value:0},uTime:{value:0},uViewMode:{value:0},uDisplaceScale:{value:.045},uRelief:{value:2.1},uSaturation:{value:1.10},uCloudShadows:{value:1},uCloudDensity:{value:.9},uAuroraPower:{value:1.6},uCityLights:{value:1},uPalantir:{value:0}};
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(1,LITE_GRAPHICS?320:768,LITE_GRAPHICS?160:384),logMaterial({vertexShader:terrainVertex,fragmentShader:terrainFragment,uniforms}));
+  // Use a light picking mesh; full terrain tessellation is only needed by the GPU.
+  const pickMesh=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),earth.material);
+  earth.raycast=(raycaster,hits)=>{pickMesh.matrixWorld.copy(earth.matrixWorld);const found=[];pickMesh.raycast(raycaster,found);for(const hit of found){hit.object=earth;hits.push(hit);}};
+  earth.castShadow=true;earth.receiveShadow=false;scene.add(earth);
+  const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
+  depth.onBeforeCompile=shader=>{
+    shader.uniforms.uHeightMap=uniforms.uHeightMap;shader.uniforms.uDisplaceScale=uniforms.uDisplaceScale;
+    shader.vertexShader='uniform sampler2D uHeightMap;uniform float uDisplaceScale;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*texture2D(uHeightMap,uv).r*uDisplaceScale;');
+  };earth.customDepthMaterial=depth;
+  const clouds=new THREE.Group();
+  const cloudGeometry=new THREE.SphereGeometry(1.004,LITE_GRAPHICS?128:256,LITE_GRAPHICS?64:128);
+  const cloudLayers=LITE_GRAPHICS?3:6;
+  for(let i=0;i<cloudLayers;i++){
+    const mesh=new THREE.Mesh(cloudGeometry,logMaterial({vertexShader:cloudVertex,fragmentShader:cloudFragment,uniforms:{...uniforms,uCloudLayer:{value:i/(cloudLayers-1)}},transparent:true,depthWrite:false}));
+    mesh.renderOrder=2+i*.05;clouds.add(mesh);
+  }
+  scene.add(clouds);
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.085,LITE_GRAPHICS?64:128,LITE_GRAPHICS?32:64),logMaterial({vertexShader:shellVertex,fragmentShader:atmosphereFragment,uniforms:{uSunDir:uniforms.uSunDir,uPalantir:uniforms.uPalantir},transparent:true,side:THREE.BackSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthWrite:false,depthTest:false}));atmosphere.renderOrder=3;scene.add(atmosphere);
+  const aurora=createPolarLight(scene,uniforms);
+  shareTexture('sun_8k.jpg',sunTexture);
+  const sunMesh=createSolarStar(scene,sunTexture,uniforms.uTime,695700/6371);sunMesh.position.copy(sunDir).multiplyScalar(149597870.7/6371);
+  const light=new THREE.DirectionalLight(0xfff5e8,3.4);light.position.copy(sunDir).multiplyScalar(5);light.castShadow=true;light.shadow.mapSize.set(LITE_GRAPHICS?1024:2048,LITE_GRAPHICS?1024:2048);Object.assign(light.shadow.camera,{left:-2.2,right:2.2,top:2.2,bottom:-2.2,near:.2,far:10});light.shadow.bias=-.00015;light.shadow.normalBias=.0015;scene.add(light);
+  const sunLight=new THREE.PointLight(0xfff5e8,3.4,0,0);sunLight.position.copy(sunMesh.position);scene.add(sunLight);
+  let milkyWay=null;if(sky){shareTexture('milkyway_8k.jpg',sky);milkyWay=new THREE.Mesh(new THREE.SphereGeometry(1e7,64,48),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,color:0x53627a,depthWrite:false,toneMapped:false}));milkyWay.rotation.set(.5,0,.6);milkyWay.renderOrder=-1;scene.add(milkyWay);}
+  const sampleCanvas=document.createElement('canvas');sampleCanvas.width=height.image.width;sampleCanvas.height=height.image.height;const context=sampleCanvas.getContext('2d',{willReadFrequently:true});context.drawImage(height.image,0,0);const pixels=context.getImageData(0,0,sampleCanvas.width,sampleCanvas.height).data;
+  const api={earth,clouds,atmosphere,aurora,uniforms,sunDir,sunMesh,sunTexture,milkyWay,light,sunLight,lightingMode:'cinematic',
+    elevation(lat,lon){const x=Math.min(sampleCanvas.width-1,Math.max(0,Math.floor(((lon+180)%360+360)%360/360*sampleCanvas.width))),y=Math.min(sampleCanvas.height-1,Math.max(0,Math.floor((90-lat)/180*sampleCanvas.height)));return pixels[(y*sampleCanvas.width+x)*4]/255;},
+    surface(lat,lon,offset=.002){return geoVector(lat,lon,1+api.elevation(lat,lon)*uniforms.uDisplaceScale.value+offset);},
+    setLighting(lat,lon){api.lightingMode='cinematic';sunDir.copy(geoVector(lat,lon).normalize());sync();api.orbitLighting?.(sunDir);},
+    setSunFromDate(date){api.lightingMode='utc';const doy=(date.getTime()-Date.UTC(date.getUTCFullYear(),0,0))/86400000;const dec=-23.44*Math.cos(2*Math.PI/365.24*(doy+10));const hour=date.getUTCHours()+date.getUTCMinutes()/60;sunDir.copy(geoVector(dec,(12-hour)*15));sync();api.orbitLighting?.(sunDir);},
+    update(delta,elapsed){uniforms.uTime.value=elapsed;uniforms.uCloudShadows.value=clouds.visible?1:0;uniforms.uCloudOff.value-=delta*.00013;}
+  };
+  function sync(){sunMesh.position.copy(sunDir).multiplyScalar(149597870.7/6371);light.position.copy(sunDir).multiplyScalar(5);}
+  return api;
 }

@@ -12,6 +12,7 @@
     "vite": "^7.3.1"
   },
   "dependencies": {
+    "maplibre-gl": "^6.7.0",
     "three": "^0.183.0"
   }
 }

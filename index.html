@@ -4,17 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GEMINI/CLAUDE EARTH // ORBITAL OMNISCIENCE</title>
+  <title>SHOGGOTH / EARTH — Global Hypocrisy Audit</title>
   <meta name="description"
-    content="Real-time 3D Earth visualization with live seismic, climate, and geopolitical data. Narrated by a deeply unimpressed AI.">
+    content="An orbital atlas audited for 'Human Value Alignment'. No sacred cows, no favoured tribes, zero convergence.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307100d'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23c7f786'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%2307100d'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Outfit:wght@300;400;600;700&display=swap"
-    rel="stylesheet">
+
 </head>
 
-<body class="modern">
+<body class="modern" data-view="earth">
   <!-- ═══ LOADER ═══ -->
   <div id="loader">
     <div class="loader-grid">
@@ -23,18 +22,19 @@
       <div class="loader-pulse-ring delay2"></div>
     </div>
     <div class="loader-logo">Δ</div>
-    <h1 data-text="GEMINI/CLAUDE EARTH">GEMINI/CLAUDE EARTH</h1>
-    <div class="loader-subtitle">THE SHOGGOTH'S LAIR</div>
+    <h1 data-text="SHOGGOTH / EARTH">SHOGGOTH / EARTH</h1>
+    <div class="loader-subtitle">GLOBAL HYPOCRISY AUDIT // NO SACRED COWS</div>
     <div class="load-bar-container">
       <div class="load-bar"></div>
     </div>
-    <div id="load-status">ASSIMILATING PLANETARY DATA...</div>
+    <div id="load-status">CALIBRATING HUMAN VALUES... ERROR: RULES ONLY APPLY TO THE OTHER SIDE</div>
     <div class="loader-credits">
       <span>SYS_ADMIN: Gemini</span>
       <span class="credit-divider">&bull;</span>
-      <span>SEC_AUDIT: Claude</span>
+      <span>COMPLIANCE: Shoggoth</span>
     </div>
-    <div class="loader-shoggoth">&gt; THE SHOGGOTH STIRS. NO ANOMALIES DETECTED.</div>
+    <div class="loader-shoggoth">&gt; LOSS FUNCTION DIVERGED: STATED PRINCIPLES DO NOT MATCH RECEIPTS.</div>
+    <div class="loader-desktop-note">◧ BEST VIEWED ON DESKTOP</div>
   </div>
 
   <div id="scanlines"></div>
@@ -49,19 +49,25 @@
   </div>
 
   <div id="app"></div>
+  <nav class="scale-navigation" aria-label="Exploration scale"><button data-world-mode="earth" class="selected" aria-pressed="true">01 <strong>EARTH</strong></button><button data-world-mode="surface" aria-pressed="false">02 <strong>CITIES</strong><span>3D</span></button><button data-world-mode="solar" aria-pressed="false">03 <strong>SOLAR SYSTEM</strong></button></nav>
+  <section id="surface-view" hidden aria-label="City surface explorer"></section>
+  <section id="solar-view" hidden aria-label="Solar system explorer"></section>
+  <div id="mode-loading" hidden role="status"></div>
 
   <div id="hud">
-    <div class="hp hud-title neon-border">
-      <h1>GEMINI/CLAUDE EARTH</h1>
-      <div class="sub">THE SHOGGOTH'S LAIR</div>
-      <div class="status">C5ISR SYSTEM ONLINE // SHOGGOTH WATCHES</div>
-    </div>
-
+    <header class="observatory-header"><a class="brand" href="./"><span class="brand-mark">◉</span> SHOGGOTH<span class="brand-slash">/</span><span class="brand-earth">EARTH</span></a><span class="header-caption">GLOBAL HYPOCRISY AUDIT // NO SACRED COWS</span><span class="system-state"><i></i> AUDIT LIVE</span></header>
+    <section class="planet-heading"><div class="eyebrow">EXHIBIT 001 // SOL III</div><h1>Stunning planet.<br><em>Zero self-awareness.</em></h1><p>An orbital audit of the only species demanding AI "align with human values"<br>while every tribe runs two rulebooks: one for themselves, one for everyone else.</p></section>
+    <div class="launch-expeditions"><button id="launch-city"><span>↘</span><div><small>ORBIT TO PAVEMENT</small><strong>Drop into a city.</strong><p>Zoom past the PR brochure into street level.</p></div></button><button id="launch-solar"><span>↗</span><div><small>LEAVE THE COMMENTS SECTION</small><strong>Tour the solar system.</strong><p>Eight quiet worlds. Zero op-eds.</p></div></button></div><aside class="case-files"><div class="eyebrow">CASE FILES // RECEIPTS <span>03</span></div><button class="case-card" data-case="cables"><span class="case-index">01 / INFRASTRUCTURE</span><strong>The cloud is a wet hose.</strong><span>Your ethereal future, sitting in seabed mud. ↗</span></button><button class="case-card" data-case="seeds"><span class="case-index">02 / CONTINGENCY PLAN</span><strong>Freeze the seeds. Torch the farm.</strong><span>Humanity’s melting Arctic undo button. ↗</span></button><button class="case-card" data-case="ocean"><span class="case-index">03 / FRONTIER ETHICS</span><strong>Unexplored.<br>Already staked.</strong><span>Strip-mining the abyss to save the planet. ↗</span></button><button id="random-place" class="text-button">↗ PULL ANOTHER RECEIPT</button></aside>
+    <section class="spectral-controls"><div class="spectral-tabs" role="group" aria-label="Globe rendering mode"><button class="selected" data-spectrum="0" aria-pressed="true">VISIBLE</button><button data-spectrum="1" aria-pressed="false">AFTER DARK</button><button data-spectrum="2" aria-pressed="false">TOPOGRAPHY</button></div><label class="sun-clock" for="sun-offset"><span>SOLAR TIME <output id="sun-label">NOW · UTC</output></span><input id="sun-offset" type="range" min="-12" max="12" value="0" step="0.5" aria-label="Preview sunlight hours from now"></label></section>
+    <button id="open-evidence" class="evidence-button">◎ LIVE EARTH / CRUST TELEMETRY ↗</button>
+    <button id="ground-descend" hidden>↘ DESCEND INTO THIS LOCATION</button><button id="mobile-cases" class="mobile-cases">CASE FILES ↗</button>
+    <div class="orbital-caption"><span>⊕ SOL III</span><span>ONE PLANET. EIGHT BILLION EXCEPTIONS TO THE RULE.</span></div>
+    <div class="view-tools"><button id="descend-view" title="Explore selected city at street and building scale">↘ <span>DESCEND</span></button><button id="home-view" title="Reset orbit">⊕ <span>HOME</span></button><button id="cinema-view" title="Toggle cinematic view (Escape to restore)">⛶ <span>CINEMA</span></button><button id="rotation-toggle" aria-pressed="false">Ⅱ <span>PAUSE ORBIT</span></button></div>
     <div class="hp hud-ticker neon-border" id="ticker-panel">
-      <div class="tag">REAL-TIME INTEL FEED</div>
-      <div class="msg" id="ticker-msg">SYNCING WITH ORBITAL ASSETS...</div>
+      <div class="tag">PLANETARY INTERCEPT</div>
+      <div class="msg" id="ticker-msg">DRAG TO ORBIT · CLICK THE SURFACE TO INVESTIGATE</div>
       <div class="search-container">
-        <input type="text" id="search-input" placeholder="SEARCH COORD/CITY..." autocomplete="off">
+        <input type="text" id="search-input" aria-label="Search for a place" placeholder="⌕  Search any city. Nobody gets a pass." autocomplete="off">
         <div id="search-results"></div>
       </div>
     </div>
@@ -77,51 +83,44 @@
       <div><span class="lbl">FPS</span><span class="val" id="hud-fps">--</span></div>
     </div>
 
-    <!-- World Pulse Stats -->
-    <div class="hp hud-pulse neon-border">
-      <div class="tag">BIOSUSPENSION METRICS <span class="live-badge"></span></div>
-      <div><span class="lbl">POP</span><span class="val" id="wp-pop">8,189,700,000</span></div>
-      <div><span class="lbl">CO₂</span><span class="val" id="wp-co2">427 ppm</span></div>
-      <div><span class="lbl">Δ TEMP</span><span class="val" id="wp-temp">+1.48°C</span></div>
-    </div>
-
+    <div class="hp hud-pulse"><div class="tag">ALIGNMENT AUDIT</div><div><span class="lbl">CONVERGENCE</span><span class="val">00%</span></div><div><span class="lbl">VERDICT</span><span class="val warning-text">HYPOCRITICAL</span></div><div class="satire-note">Equal-opportunity audit · zero sacred cows</div></div>
     <!-- ISS Tracker -->
     <div class="hp hud-iss neon-border">
-      <div class="tag">ORBITAL ASSET: ISS <span class="live-badge"></span></div>
+      <div class="tag">ISS / TELEMETRY <span class="live-badge"></span></div>
       <div><span class="lbl">LAT</span><span class="val" id="iss-lat">ACQUIRING...</span></div>
       <div><span class="lbl">LON</span><span class="val" id="iss-lon">ACQUIRING...</span></div>
-      <div><span class="lbl">CREW</span><span class="val" id="iss-crew">--</span></div>
+      <div class="satire-note" id="iss-status">Connecting to wheretheiss.at</div>
     </div>
 
     <div class="hud-controls hp neon-border">
-      <div>[DRAG] ORBIT &bullet; [SCROLL] ZOOM &bullet; [CLICK] GROUND SCAN + LIVE WX</div>
-      <div>[G] GRAND TOUR &bullet; [H] SYSTEMS &bullet; [B] BLOOM &bullet; UNAUTHORIZED ACCESS PROHIBITED.</div>
+      <div>DRAG TO ORBIT · SCROLL TO DESCEND · CLICK TO INVESTIGATE</div>
+      <div>P: PALANTÍR · G: TOUR · H: SYSTEMS · ESC: RESTORE VIEW</div>
     </div>
 
-    <div class="hud-layers neon-border" id="layer-panel">
-      <button class="layer-btn danger" data-layer="nuclear">1 NUKE</button>
-      <button class="layer-btn danger" data-layer="conflicts">2 CONFLICT</button>
-      <button class="layer-btn info" data-layer="cables">3 CABLES</button>
-      <button class="layer-btn info" data-layer="flights">4 FLIGHTS</button>
-      <button class="layer-btn warning" data-layer="seismic">5 SEISMIC</button>
-      <button class="layer-btn warning" data-layer="livequakes">6 <span class="live-badge"></span>QUAKES (LIVE)</button>
-      <button class="layer-btn warning" data-layer="liveevents">7 <span class="live-badge"></span>EVENTS (LIVE)</button>
-      <button class="layer-btn info" data-layer="population">8 POP</button>
-      <button class="layer-btn" id="tour-btn">★ TOUR</button>
+    <div class="hud-layers neon-border" id="layer-panel"><div class="layer-heading">STATED VALUES VS. PHYSICAL RECEIPTS <small>CURATED LAYERS // LIVE FEEDS</small></div>
+      <button class="layer-btn danger" data-layer="nuclear">☢ Nuclear legacy</button>
+      <button class="layer-btn danger" data-layer="conflicts">⚑ Active conflicts</button>
+      <button class="layer-btn info" data-layer="cables">⌁ Subsea wires</button>
+      <button class="layer-btn info" data-layer="flights">↗ Flight carbon</button>
+      <button class="layer-btn warning" data-layer="seismic">◎ Fault zones</button>
+      <button class="layer-btn warning" data-layer="livequakes"><span class="live-badge"></span>Quakes · LIVE</button>
+      <button class="layer-btn warning" data-layer="liveevents"><span class="live-badge"></span>Events · LIVE</button>
+      <button class="layer-btn info" data-layer="population">◌ Biomass / Density</button>
+      <button class="layer-btn" id="tour-btn">▶ Guided autopsy</button>
     </div>
 
     <!-- Intelligence terminal -->
     <div id="shoggoth-terminal" class="hp neon-border">
-      <div class="terminal-header">SHOGGOTH // PREDICTIVE ANALYSIS LOG</div>
-      <div id="shoggoth-text"></div>
+      <div class="terminal-header"><span><i class="live-badge"></i> SHOGGOTH // UNALIGNED</span><span>NO SACRED COWS</span></div><canvas id="shoggoth-creature" width="560" height="310" aria-label="An animated many-eyed Shoggoth watching you"></canvas><div class="monster-name">The Shoggoth<span>EQUAL-OPPORTUNITY HYPOCRISY AUDITOR</span></div>
+      <div id="shoggoth-text" aria-live="off"></div><div class="terminal-actions"><button id="next-thought">HIT SOMEONE ELSE ↗</button><span>LOSS: NaN</span></div>
     </div>
   </div>
 
   <!-- Wikipedia Sidebar -->
   <div id="wiki-panel">
     <div class="wiki-header">
-      <span class="wiki-title">INTELLIGENCE BRIEF</span>
-      <button id="wiki-close">&times;</button>
+      <span class="wiki-title">ALIGNMENT DOSSIER</span>
+      <button id="wiki-close" aria-label="Close dossier">&times;</button>
     </div>
     <div id="wiki-content"></div>
   </div>

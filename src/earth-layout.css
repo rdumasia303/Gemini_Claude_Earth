@@ -1,0 +1,55 @@
+/* Desktop only: the mobile deck owns these panels below 900px, where the regions
+   step out of the way entirely. */
+@media(min-width:901px) {
+ .earth-rail,.earth-stage { position:absolute;z-index:11;display:flex;flex-direction:column;pointer-events:none; }
+ .earth-rail { top:96px;bottom:140px;gap:20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#40614a transparent; }
+ .earth-rail.left { left:36px;width:min(300px,23vw); }
+ .earth-rail.right { right:32px;width:min(310px,24vw);gap:16px; }
+ .earth-stage { left:50%;transform:translateX(-50%);align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 740px); }
+ .earth-stage.top { top:96px; }
+ .earth-stage.bottom { bottom:140px;justify-content:flex-end; }
+ /* Flow beats the per-breakpoint offsets these panels used to carry. */
+ .earth-rail>*,.earth-stage>* { position:relative!important;inset:auto!important;transform:none!important;margin:0!important;pointer-events:auto; }
+ .earth-rail>* { width:100%!important;max-width:none!important;flex-shrink:0; }
+ .earth-stage>* { max-width:100%!important; }
+ .earth-rail>[hidden],.earth-stage>[hidden] { display:none!important; }
+ /* The ticker's status line was positioned over the panel; in a column it flows. */
+ .earth-rail .hud-ticker { display:flex;flex-direction:column; }
+ .earth-rail .hud-ticker .msg { position:static!important;order:2;max-height:none;padding-top:9px; }
+ .earth-rail .hud-ticker .search-container { order:1; }
+ .earth-rail .earth-scenes,.earth-rail .earth-lab,.earth-rail .launch-expeditions { flex-shrink:0; }
+ .earth-rail #earth-lab-body { max-height:clamp(150px,28vh,460px); }
+ /* The auditor stays on screen at every desktop height; the rail has room for it. */
+ body .earth-rail #shoggoth-terminal { display:block; }
+ .earth-rail #shoggoth-text { min-height:0; }
+ .earth-rail .hud-coords { flex-wrap:wrap;gap:12px 18px; }
+ .earth-stage .earth-neighbours { max-width:100%;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#607747 transparent; }
+ .earth-stage #earth-shot-caption { width:min(540px,100%)!important; }
+ /* Cinema keeps only the view tools, which now live in the top stage. */
+ body.cinema .earth-stage.top { top:auto;bottom:25px; }
+ .earth-stage.cinema-keep { pointer-events:none; }
+ body.cinema .earth-stage.top>:not(.view-tools) { opacity:0;pointer-events:none; }
+ body.neighbour-focus .earth-stage.bottom { justify-content:flex-end; }
+}
+/* Shorter desktops trade the least load-bearing copy for a rail that still fits. */
+@media(min-width:901px) and (max-height:950px) {
+ .earth-rail .planet-heading p { display:none; }
+}
+@media(min-width:901px) and (max-height:820px) {
+ .earth-rail { gap:16px; }
+ .earth-rail .earth-shot { padding-top:4px;padding-bottom:4px; }
+ .earth-rail #earth-lab-body { max-height:24vh; }
+ .earth-rail .shot-orb { width:25px;height:25px; }
+}
+@media(max-width:900px) {
+ .earth-rail,.earth-stage { display:contents; }
+}
+/* The neighbourhood and celestial clock live in the left rail, clear of the planet. */
+@media(min-width:901px) {
+ .earth-rail .earth-neighbours { display:flex;flex-wrap:wrap;gap:3px;padding:8px;justify-content:flex-start;overflow:visible; }
+ .earth-rail .earth-neighbours>span { display:block;width:100%;font:8px var(--mono);letter-spacing:1px;color:#a6bbad;margin:0 0 6px 2px; }
+ .earth-rail .earth-neighbours>span small { color:#6f857a;margin-left:6px; }
+ .earth-rail .earth-neighbours button { padding:6px 7px; }
+ .earth-rail .celestial-controls { flex-wrap:wrap;gap:6px 10px;justify-content:flex-start; }
+ .earth-rail .celestial-controls>span { display:none; }
+}

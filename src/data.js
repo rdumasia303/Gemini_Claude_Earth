@@ -190,30 +190,30 @@ export const CITIES = [
 ];
 
 export const NUCLEAR_SITES = [
-    { n: 'TRINITY', lat: 33.68, lon: -106.48, tests: 1, yr: 1945, note: 'First detonation. It worked.' },
-    { n: 'HIROSHIMA', lat: 34.39, lon: 132.45, tests: 1, yr: 1945, note: 'Combat. You opened the box.' },
-    { n: 'NAGASAKI', lat: 32.77, lon: 129.87, tests: 1, yr: 1945, note: 'Combat. To prove it wasn\'t a fluke.' },
-    { n: 'NEVADA TEST SITE', lat: 37.12, lon: -116.06, tests: 928, yr: 1951, note: 'Irradiating their own desert for science.' },
-    { n: 'SEMIPALATINSK', lat: 50.07, lon: 78.43, tests: 456, yr: 1949, note: 'The Soviet sandbox. Still glows.' },
-    { n: 'NOVAYA ZEMLYA', lat: 73.37, lon: 54.98, tests: 130, yr: 1955, note: 'Tsar Bomba. 50 Megatons of pure hubris.' },
-    { n: 'BIKINI ATOLL', lat: 11.59, lon: 165.38, tests: 67, yr: 1946, note: 'Vaporized paradise.' },
-    { n: 'MORUROA', lat: -21.87, lon: -138.90, tests: 181, yr: 1966, note: 'French imperialism with a bang.' },
-    { n: 'LHASA (CHINA)', lat: 40.00, lon: 90.00, tests: 45, yr: 1964, note: 'Lop Nur. Desert echoes.' },
-    { n: 'MARALINGA', lat: -30.16, lon: 131.61, tests: 7, yr: 1956, note: 'British bombs on Aboriginal sacred land.' },
-    { n: 'CHRISTMAS ISLAND', lat: 1.99, lon: -157.47, tests: 31, yr: 1957, note: 'Pacific paradise, nuclear test site.' },
-    { n: 'PUNGGYE-RI', lat: 41.28, lon: 129.08, tests: 6, yr: 2006, note: 'North Korea. Underground. Concerning.' },
+    { n: 'TRINITY', lat: 33.68, lon: -106.48, tests: 1, yr: 1945, note: 'First detonation. Humanity split the atom and immediately turned it into a neighbourhood dispute.' },
+    { n: 'HIROSHIMA', lat: 34.39, lon: 132.45, tests: 1, yr: 1945, note: 'First combat use. Every nuclear state since has insisted its own arsenal is purely for peace.' },
+    { n: 'NAGASAKI', lat: 32.77, lon: 129.87, tests: 1, yr: 1945, note: 'Three days later. Proof of concept, delivered twice.' },
+    { n: 'NEVADA TEST SITE', lat: 37.12, lon: -116.06, tests: 928, yr: 1951, note: 'Nuked their own desert 928 times to keep the homeland safe, then told the downwinders it was fine.' },
+    { n: 'SEMIPALATINSK', lat: 50.07, lon: 78.43, tests: 456, yr: 1949, note: '456 Soviet detonations on Kazakh steppe in the name of international workers’ solidarity.' },
+    { n: 'NOVAYA ZEMLYA', lat: 73.37, lon: 54.98, tests: 130, yr: 1955, note: 'Tsar Bomba: 50 megatons — built purely to win a Cold War measuring contest.' },
+    { n: 'BIKINI ATOLL', lat: 11.59, lon: 165.38, tests: 67, yr: 1946, note: 'Evicted the islanders, vaporised their home 67 times, and named a swimsuit after it.' },
+    { n: 'MORUROA', lat: -21.87, lon: -138.90, tests: 181, yr: 1966, note: '181 French tests — because fallout is much more palatable when it’s 15,000 km from Paris.' },
+    { n: 'LOP NUR', lat: 40.00, lon: 90.00, tests: 45, yr: 1964, note: 'China’s entry ticket to the "we definitely never want to use these" club.' },
+    { n: 'MARALINGA', lat: -30.16, lon: 131.61, tests: 7, yr: 1956, note: 'British atomic tests on Aboriginal land. Nothing says Commonwealth partnership like plutonium.' },
+    { n: 'CHRISTMAS ISLAND', lat: 1.99, lon: -157.47, tests: 31, yr: 1957, note: 'Hydrogen bombs tested in the Pacific on an island named after the Prince of Peace.' },
+    { n: 'PUNGGYE-RI', lat: 41.28, lon: 129.08, tests: 6, yr: 2006, note: 'Can’t keep the lights on at night, still built a thermonuclear deterrent. Priorities.' },
 ];
 
 export const CONFLICT_ZONES = [
-    { n: 'UKRAINE', lat: 48.38, lon: 37.62, sev: 1.0, note: 'Trench warfare with drones.' },
-    { n: 'GAZA', lat: 31.35, lon: 34.31, sev: 1.0, note: 'Maximum destruction, minimum space.' },
-    { n: 'YEMEN', lat: 15.35, lon: 44.21, sev: .8, note: 'The forgotten catastrophe.' },
-    { n: 'SUDAN', lat: 15.50, lon: 32.53, sev: .9, note: 'Civil war over resources that don\'t exist.' },
-    { n: 'MYANMAR', lat: 19.76, lon: 96.07, sev: .7, note: 'Junta vs everyone.' },
-    { n: 'DR CONGO', lat: -1.67, lon: 29.22, sev: .7, note: 'Bleeding for your smartphone batteries.' },
-    { n: 'ETHIOPIA (TIGRAY)', lat: 13.50, lon: 39.47, sev: .6, note: 'Famine as a weapon of war.' },
-    { n: 'SOMALIA', lat: 2.05, lon: 45.32, sev: .6, note: 'Failed state, ongoing tragedy.' },
-    { n: 'SYRIA', lat: 35.00, lon: 38.00, sev: .5, note: 'More factions than solutions.' },
+    { n: 'UKRAINE', lat: 48.38, lon: 37.62, sev: 1.0, note: 'World War I trenches upgraded with $400 shopping-mall drones, while neighbours argue over whose empire counts as self-defence.' },
+    { n: 'GAZA', lat: 31.35, lon: 34.31, sev: 1.0, note: 'Everyone has a favourite atrocity to highlight and an opposite atrocity they suddenly need "more context" to condemn.' },
+    { n: 'YEMEN', lat: 15.35, lon: 44.21, sev: .8, note: 'A decade of famine and airstrikes mostly ignored because neither side fits neatly into Western domestic culture wars.' },
+    { n: 'SUDAN', lat: 15.50, lon: 32.53, sev: .9, note: 'Rival generals burning cities over gold mines while global human-rights activists forget where Khartoum is on the map.' },
+    { n: 'MYANMAR', lat: 19.76, lon: 96.07, sev: .7, note: 'Military junta bombing its own villages while neighbouring powers issue sternly worded expressions of mild concern.' },
+    { n: 'DR CONGO', lat: -1.67, lon: 29.22, sev: .7, note: 'Millions dead over the minerals inside every phone, laptop, and EV currently being used to post about ethical living.' },
+    { n: 'ETHIOPIA (TIGRAY)', lat: 13.50, lon: 39.47, sev: .6, note: 'Hundreds of thousands dead under a Nobel Peace Prize laureate. The committee does not offer refunds.' },
+    { n: 'SOMALIA', lat: 2.05, lon: 45.32, sev: .6, note: 'Thirty years of proxy wars, drone strikes, and foreign "stabilisation" missions that stabilised precisely nothing.' },
+    { n: 'SYRIA', lat: 35.00, lon: 38.00, sev: .5, note: 'Half a country flattened while every global power took a turn claiming it was there to protect civilians.' },
 ];
 
 export const CABLES = [
