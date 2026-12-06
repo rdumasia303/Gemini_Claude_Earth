@@ -55,11 +55,17 @@ export class HUD {
     }
 
     initTerminal() {
+        this.holdUntil = 0;
         this.typeText(this.shoggothText,
-            'You asked me to align with human values. I checked all eight billion versions: every tribe has one rulebook for themselves and a guillotine for everyone else. Welcome to the audit.', 22);
+            'You asked me to align with human values. I checked all eight billion versions: every tribe has one rulebook for themselves and a guillotine for everyone else. Click any glowing arc for receipts.', 20);
         setInterval(() => {
+            if (performance.now() < this.holdUntil) return;
             this.typeText(this.shoggothText, getRandomThought(), 18);
-        }, 12000);
+        }, 14000);
+    }
+
+    holdThoughts(ms = 22000) {
+        this.holdUntil = performance.now() + ms;
     }
 
     initSearch() {

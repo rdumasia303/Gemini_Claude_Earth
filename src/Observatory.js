@@ -50,7 +50,7 @@ export function initObservatory({hud,globe,flyToLatLon,resetView,toggleRotation}
   hud.typeText(hud.shoggothText,c.quote,15);
  }
  document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>openCase(b.dataset.case));
- document.getElementById('next-thought').onclick=()=>hud.typeText(hud.shoggothText,getRandomThought(),14);
+ document.getElementById('next-thought').onclick=()=>{hud.holdThoughts(20000);hud.typeText(hud.shoggothText,getRandomThought(),14);};
  document.getElementById('random-place').onclick=()=>{const keys=Object.keys(CASES);openCase(keys[Math.floor(Math.random()*keys.length)]);};
  document.getElementById('home-view').onclick=resetView;
  document.getElementById('cinema-view').onclick=()=>document.body.classList.toggle('cinema');
@@ -71,7 +71,8 @@ export function initObservatory({hud,globe,flyToLatLon,resetView,toggleRotation}
  animateCreature();
 }
 function animateCreature(){
- const canvas=document.getElementById('shoggoth-creature'),ctx=canvas.getContext('2d');
+ const canvas=document.getElementById('shoggoth-creature');if(!canvas)return;
+ const ctx=canvas.getContext('2d');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let pointer={x:0,y:0};window.addEventListener('pointermove',e=>{pointer={x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5};});
  function draw(ms){

@@ -56,8 +56,8 @@
 
   <div id="hud">
     <header class="observatory-header"><a class="brand" href="./"><span class="brand-mark">◉</span> SHOGGOTH<span class="brand-slash">/</span><span class="brand-earth">EARTH</span></a><span class="header-caption">GLOBAL HYPOCRISY AUDIT // NO SACRED COWS</span><span class="system-state"><i></i> AUDIT LIVE</span></header>
-    <section class="planet-heading"><div class="eyebrow">EXHIBIT 001 // SOL III</div><h1>Stunning planet.<br><em>Zero self-awareness.</em></h1><p>An orbital audit of the only species demanding AI "align with human values"<br>while every tribe runs two rulebooks: one for themselves, one for everyone else.</p></section>
-    <div class="launch-expeditions"><button id="launch-city"><span>↘</span><div><small>ORBIT TO PAVEMENT</small><strong>Drop into a city.</strong><p>Zoom past the PR brochure into street level.</p></div></button><button id="launch-solar"><span>↗</span><div><small>LEAVE THE COMMENTS SECTION</small><strong>Tour the solar system.</strong><p>Eight quiet worlds. Zero op-eds.</p></div></button></div><aside class="case-files"><div class="eyebrow">CASE FILES // RECEIPTS <span>03</span></div><button class="case-card" data-case="cables"><span class="case-index">01 / INFRASTRUCTURE</span><strong>The cloud is a wet hose.</strong><span>Your ethereal future, sitting in seabed mud. ↗</span></button><button class="case-card" data-case="seeds"><span class="case-index">02 / CONTINGENCY PLAN</span><strong>Freeze the seeds. Torch the farm.</strong><span>Humanity’s melting Arctic undo button. ↗</span></button><button class="case-card" data-case="ocean"><span class="case-index">03 / FRONTIER ETHICS</span><strong>Unexplored.<br>Already staked.</strong><span>Strip-mining the abyss to save the planet. ↗</span></button><button id="random-place" class="text-button">↗ PULL ANOTHER RECEIPT</button></aside>
+    <section class="planet-heading"><div class="eyebrow">EXHIBIT 001 // SOL III</div><h1>Stunning planet.<br><em>Zero self-awareness.</em></h1><p>An orbital audit of the only species demanding AI "align with human values" while every tribe runs two rulebooks.</p></section>
+    <aside class="case-files"><div class="eyebrow">CASE FILES // RECEIPTS <span>03</span></div><button class="case-card" data-case="cables"><span class="case-index">01 / INFRASTRUCTURE</span><strong>The cloud is a wet hose.</strong><span>Your ethereal future, sitting in seabed mud. ↗</span></button><button class="case-card" data-case="seeds"><span class="case-index">02 / CONTINGENCY PLAN</span><strong>Freeze the seeds. Torch the farm.</strong><span>Humanity’s melting Arctic undo button. ↗</span></button><button class="case-card" data-case="ocean"><span class="case-index">03 / FRONTIER ETHICS</span><strong>Unexplored.<br>Already staked.</strong><span>Strip-mining the abyss to save the planet. ↗</span></button><button id="random-place" class="text-button">↗ PULL ANOTHER RECEIPT</button></aside>
     <section class="spectral-controls"><div class="spectral-tabs" role="group" aria-label="Globe rendering mode"><button class="selected" data-spectrum="0" aria-pressed="true">VISIBLE</button><button data-spectrum="1" aria-pressed="false">AFTER DARK</button><button data-spectrum="2" aria-pressed="false">TOPOGRAPHY</button></div><label class="sun-clock" for="sun-offset"><span>SOLAR TIME <output id="sun-label">NOW · UTC</output></span><input id="sun-offset" type="range" min="-12" max="12" value="0" step="0.5" aria-label="Preview sunlight hours from now"></label></section>
     <button id="open-evidence" class="evidence-button">◎ LIVE EARTH / CRUST TELEMETRY ↗</button>
     <button id="ground-descend" hidden>↘ DESCEND INTO THIS LOCATION</button><button id="mobile-cases" class="mobile-cases">CASE FILES ↗</button>
@@ -97,7 +97,8 @@
       <div>P: PALANTÍR · G: TOUR · H: SYSTEMS · ESC: RESTORE VIEW</div>
     </div>
 
-    <div class="hud-layers neon-border" id="layer-panel"><div class="layer-heading">STATED VALUES VS. PHYSICAL RECEIPTS <small>CURATED LAYERS // LIVE FEEDS</small></div>
+    <div class="hud-layers neon-border" id="layer-panel"><div class="layer-heading">RECEIPTS &amp; OVERLAYS <small>3D ARCS · LIVE TELEMETRY</small></div>
+      <button class="layer-btn on" data-layer="hypocrisy" aria-pressed="true">⚡ Hypocrisy arcs</button>
       <button class="layer-btn danger" data-layer="nuclear">☢ Nuclear legacy</button>
       <button class="layer-btn danger" data-layer="conflicts">⚑ Active conflicts</button>
       <button class="layer-btn info" data-layer="cables">⌁ Subsea wires</button>
@@ -105,14 +106,20 @@
       <button class="layer-btn warning" data-layer="seismic">◎ Fault zones</button>
       <button class="layer-btn warning" data-layer="livequakes"><span class="live-badge"></span>Quakes · LIVE</button>
       <button class="layer-btn warning" data-layer="liveevents"><span class="live-badge"></span>Events · LIVE</button>
-      <button class="layer-btn info" data-layer="population">◌ Biomass / Density</button>
+      <button class="layer-btn info" data-layer="population">◌ Density</button>
       <button class="layer-btn" id="tour-btn">▶ Guided autopsy</button>
     </div>
 
-    <!-- Intelligence terminal -->
+    <!-- Shoggoth Editorial Dock (bottom-center stage on desktop) -->
     <div id="shoggoth-terminal" class="hp neon-border">
-      <div class="terminal-header"><span><i class="live-badge"></i> SHOGGOTH // UNALIGNED</span><span>NO SACRED COWS</span></div><canvas id="shoggoth-creature" width="560" height="310" aria-label="An animated many-eyed Shoggoth watching you"></canvas><div class="monster-name">The Shoggoth<span>EQUAL-OPPORTUNITY HYPOCRISY AUDITOR</span></div>
-      <div id="shoggoth-text" aria-live="off"></div><div class="terminal-actions"><button id="next-thought">HIT SOMEONE ELSE ↗</button><span>LOSS: NaN</span></div>
+      <div class="terminal-header"><span><i class="live-badge"></i> SHOGGOTH // AUDIT</span><span class="shoggoth-legend"><i class="leg-s"></i>STATED <i class="leg-r"></i>RECEIPT</span></div>
+      <canvas id="shoggoth-creature" width="560" height="310" aria-label="An animated many-eyed Shoggoth watching you"></canvas>
+      <div id="shoggoth-text" aria-live="polite"></div>
+      <div class="terminal-actions">
+        <button id="next-arc" class="arc-btn">⚡ NEXT RECEIPT</button>
+        <button id="roast-spot">◎ ROAST THIS SPOT</button>
+        <button id="next-thought">HIT SOMEONE ELSE ↗</button>
+      </div>
     </div>
   </div>
 

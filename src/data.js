@@ -267,3 +267,115 @@ export const POP_CENTERS = [
     { n: 'Lagos Basin', lat: 6.5, lon: 3.5, d: 0.78 },
     { n: 'São Paulo Metro', lat: -23.5, lon: -46.6, d: 0.72 },
 ];
+
+// Stated value origin → physical receipt destination. Equal-opportunity; zero sacred cows.
+export const HYPOCRISY_ARCS = [
+    {
+        id: 'oslo-oil',
+        title: 'Oslo ↔ North Sea Rigs',
+        from: { n: 'Oslo', lat: 59.91, lon: 10.75 },
+        to: { n: 'Troll Gas Platform', lat: 60.64, lon: 3.72 },
+        stated: '90% electric cars & Nordic climate sainthood.',
+        receipt: 'Funded almost entirely by being Europe’s largest oil and gas dealer.',
+        verdict: 'Norway drives clean Teslas on the profits of everyone else’s tailpipes, then hands out lectures on climate virtue.'
+    },
+    {
+        id: 'valley-cobalt',
+        title: 'Silicon Valley ↔ Kolwezi',
+        from: { n: 'Cupertino', lat: 37.33, lon: -122.01 },
+        to: { n: 'Kolwezi, DR Congo', lat: -10.71, lon: 25.47 },
+        stated: '"Net-zero, human-centred ethical technology."',
+        receipt: 'Artisanal cobalt mines feeding the battery supply chain at $2 a day.',
+        verdict: 'Your carbon-neutral launch keynote ends in an open pit in Katanga. Both ends of the wire pretend the other doesn’t exist.'
+    },
+    {
+        id: 'davos-jets',
+        title: 'Davos ↔ Teterboro',
+        from: { n: 'Davos', lat: 46.80, lon: 9.84 },
+        to: { n: 'Teterboro Jet Hub', lat: 40.85, lon: -74.06 },
+        stated: '"We must act urgently on climate & inequality."',
+        receipt: 'Over 1,000 private-jet flights for a four-day Alpine panel.',
+        verdict: 'Nothing says "we’re all in this together" like burning 15 tonnes of jet fuel to tell commuters to cycle in the rain.'
+    },
+    {
+        id: 'zurich-caymans',
+        title: 'Zurich ↔ Cayman Islands',
+        from: { n: 'Zurich', lat: 47.37, lon: 8.54 },
+        to: { n: 'George Town', lat: 19.31, lon: -81.25 },
+        stated: '"Centuries of principled neutrality."',
+        receipt: 'Banking both sides of every war, coup, and sanctions list on Earth.',
+        verdict: 'Neutrality is a wonderful moral stance when your business model is charging a management fee on both armies’ treasuries.'
+    },
+    {
+        id: 'london-bvi',
+        title: 'London ↔ British Virgin Islands',
+        from: { n: 'City of London', lat: 51.51, lon: -0.09 },
+        to: { n: 'Tortola, BVI', lat: 18.42, lon: -64.64 },
+        stated: '"Global champion of rules-based transparency."',
+        receipt: 'Crown-backed offshore secrecy network hiding trillions in shell companies.',
+        verdict: 'British broadsheets condemn foreign kleptocrats on Sunday while London’s legal district registers their holding companies on Monday.'
+    },
+    {
+        id: 'berlin-coal',
+        title: 'Berlin ↔ Lusatia Lignite',
+        from: { n: 'Berlin', lat: 52.52, lon: 13.41 },
+        to: { n: 'Lusatia Coal Basin', lat: 51.63, lon: 14.33 },
+        stated: '"Green Energiewende climate leadership."',
+        receipt: 'Shut down zero-carbon nuclear plants and flattened villages to dig up brown coal.',
+        verdict: 'Turning off working nuclear reactors to burn the dirtiest coal on the planet — then lecturing neighbours on environmental discipline.'
+    },
+    {
+        id: 'stockholm-arms',
+        title: 'Stockholm ↔ Riyadh',
+        from: { n: 'Stockholm', lat: 59.33, lon: 18.07 },
+        to: { n: 'Riyadh', lat: 24.71, lon: 46.68 },
+        stated: '"Home of the Nobel Peace Prize & feminist foreign policy."',
+        receipt: 'Consistently one of the world’s top per-capita arms exporters.',
+        verdict: 'Handing out peace medals in December and radar-guided weapons systems the other eleven months. Immaculate Scandinavian balance.'
+    },
+    {
+        id: 'beijing-shenzhen',
+        title: 'Beijing ↔ Shenzhen',
+        from: { n: 'Beijing', lat: 39.90, lon: 116.41 },
+        to: { n: 'Shenzhen', lat: 22.54, lon: 114.06 },
+        stated: '"Marxist egalitarianism & common prosperity."',
+        receipt: 'Hyper-capitalist billionaire enclaves policed by half a billion cameras.',
+        verdict: 'Official ideology: workers’ revolution. Actual product: luxury supercars, 996 workweeks, and a firewall scared of Winnie the Pooh.'
+    },
+    {
+        id: 'dc-doha',
+        title: 'Washington DC ↔ Gulf Bases',
+        from: { n: 'Washington DC', lat: 38.91, lon: -77.04 },
+        to: { n: 'Al Udeid, Qatar', lat: 25.12, lon: 51.31 },
+        stated: '"Defending global democracy & human rights."',
+        receipt: 'Multi-billion-dollar arms deals and airbases hosted by absolute monarchies.',
+        verdict: 'Human rights are non-negotiable — unless you have a strategic runway, a sovereign wealth fund, or cheap crude.'
+    },
+    {
+        id: 'paris-niamey',
+        title: 'Paris ↔ Niamey',
+        from: { n: 'Paris', lat: 48.86, lon: 2.35 },
+        to: { n: 'Arlit / Niamey', lat: 13.51, lon: 2.11 },
+        stated: '"Liberté, Égalité, Fraternité."',
+        receipt: 'Decades of post-colonial CFA currency levers and Sahel uranium keeping French lights on.',
+        verdict: 'Universal brotherhood has always had a slightly different exchange rate south of the Mediterranean.'
+    },
+    {
+        id: 'dubai-dhaka',
+        title: 'Dubai ↔ Dhaka',
+        from: { n: 'Dubai', lat: 25.20, lon: 55.27 },
+        to: { n: 'Dhaka', lat: 23.81, lon: 90.41 },
+        stated: '"Tax-free meritocracy of the future."',
+        receipt: 'Built and cleaned by low-wage migrant labour under restrictive sponsorship visas.',
+        verdict: 'Influencers filming "nobody wants to work anymore" reels in towers built by men working 12-hour shifts in 48°C heat.'
+    },
+    {
+        id: 'moscow-belgravia',
+        title: 'Moscow ↔ London Belgravia',
+        from: { n: 'Moscow', lat: 55.76, lon: 37.62 },
+        to: { n: 'Belgravia, London', lat: 51.50, lon: -0.15 },
+        stated: '"Defending traditional values against the decadent West."',
+        receipt: 'Elites’ villas, mistresses, yachts, and kids’ boarding schools parked in the decadent West.',
+        verdict: 'Nothing screams fierce anti-Western defiance like sending your sons to trench warfare while your daughters shop in Knightsbridge.'
+    },
+];
