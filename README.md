@@ -2,6 +2,15 @@
 
 **Department of Human Consequences // Value Alignment Audit.** A cinematic planetary atlas, audited by a resident Shoggoth with a catastrophically low opinion of human consistency. Explore orbit, city streets and the solar system; factual briefs carry sources, and Shoggoth commentary is labelled satire.
 
+## Preach vs. Practice (3D Hypocrisy Arcs)
+
+- Twelve glowing 3D arcs span the globe from **what a place preaches** (gilded brass) to **what it actually practices** (signal vermilion), with animated traveling pulses, clickable floating globe pills, and pinned `PREACH` / `PRACTICE` callout cards whenever an arc is spotlighted.
+- Driven from the bottom-center **Shoggoth Editorial Dock** (an animated many-eyed Shoggoth canvas with **⚡ NEXT HYPOCRISY**, **◎ ROAST THIS SPOT**, and **HIT SOMEONE ELSE ↗**) or toggled via **⚡ Preach vs. Practice** in the overlays panel.
+
+## Command Palette (`Ctrl+K` / `⌘K`)
+
+Press **`Ctrl+K`** / **`⌘K`** (or click **`⌘K`** in the top scale bar) from anywhere to jump instantly to any city, 3D terrain destination (such as the Matterhorn or Grand Canyon), Preach vs. Practice arc, planet, spacecraft, volcano, Palantír mode, live planetary overlay, guided tour, or Cinema mode.
+
 ## Live planet
 
 - **Every tracked satellite.** The CelesTrak GP catalogue (~16,600 active objects) is propagated on the GPU: SGP4's Brouwer mean motion and J2/J4 secular precession, solved per vertex, rotated into the Earth-fixed frame by sidereal time. Positions agree with a full SGP4 implementation to about 10 km near the element epoch (no drag or short-period terms). Satellites dim inside Earth's shadow. Filter by constellation or orbit class, warp the orbital clock (1×–1200×), search by name or NORAD id, hover for a readout, click for a dossier, or **ride along** with a follow camera. The catalogue is cached for two hours, matching CelesTrak's update cycle.
@@ -46,11 +55,17 @@ Both views start with **Gentle** playback: one simulated day per 200 seconds. Fa
 
 Volcanic illustrations are **enabled by default**; their source-linked briefs and controls remain available.
 
-## City surface explorer
+## 3D Surface Engine (`02 SURFACE 3D`)
 
-The separate MapLibre scene provides tiled OpenStreetMap roads, labels and extruded building footprints. Select a destination or search another settlement, zoom to streets, inspect buildings, switch to satellite imagery, measure distances and share coordinates. Building heights may be estimated where the map lacks explicit heights.
+The MapLibre GL JS surface engine drapes real satellite imagery and extruded OpenStreetMap buildings onto **AWS Open Data / Mapzen Terrarium 3D terrain DEM** tiles, with live ground elevation readouts under the cursor and map center:
 
-The intelligence panel offers location summaries, modelled weather and air quality, plus nearby encyclopedia places. Each panel shows availability rather than substituting invented readings. Map tiles and external information require a network connection.
+- **Three 3D modes:** **HYBRID 3D** (satellite + translucent 3D buildings + terrain), **SATELLITE 3D** (clean aerial imagery over 3D terrain), and **ANATOMY 3D** (hillshaded vector map + opaque 3D buildings), plus a **⛰ TERRAIN** toggle, **2D / 3D** pitch toggle, and **↻ ORBIT** turntable.
+- **Historical Satellite Time Travel (`◷ TIME TRAVEL`):** Scrub through a decade of real **Esri World Imagery Wayback** snapshots (2014 → latest) draped directly over 3D terrain.
+- **Path & 3D Elevation Profile (`⌁ PROFILE`):** Click two or more waypoints across mountains or streets to plot distance, elevation gain/loss, grade, and a live SVG elevation profile.
+- **GeoJSON & KML Import (`⊞ IMPORT`):** Click to import or drag-and-drop `.geojson`, `.json`, or `.kml` files directly onto the 3D terrain with automatic camera framing.
+- **Eleven curated destinations** spanning cities and terrain showcases (Manhattan, London, Tokyo, Dubai, Hong Kong, San Francisco, Rio de Janeiro, Matterhorn, Grand Canyon, Singapore, Paris), plus global place/coordinate search, clickable 3D building inspection, and shareable coordinate links.
+
+The intelligence panel offers location summaries, modelled weather and air quality, and nearby Wikipedia places within 10 km. Each panel shows availability rather than substituting invented readings. Map tiles and external information require a network connection.
 
 ## Solar atlas
 
@@ -68,7 +83,8 @@ A separate scene contains textured worlds, an animated solar surface and corona,
 | Other spacecraft | Nominal circular orbital shells and enlarged illustrative hardware; no live phase, attitude or engineering accuracy claimed |
 | Natural moons | Physical radii and distances, simplified orbital paths and phases; generic lunar surface imagery is illustrative |
 | City streets / buildings | OpenFreeMap / OpenStreetMap vector tiles; coverage and height detail vary |
-| City satellite basemap | Esri World Imagery; acquisition dates vary, not live |
+| 3D surface terrain DEM | Mapzen / AWS Open Data Terrarium elevation tiles (1.35× exaggeration in 3D mode) |
+| Surface satellite & Wayback archive | Esri World Imagery & Esri Wayback historical releases (2014 → latest); acquisition dates vary, not live |
 | Search / surface identification | Open-Meteo geocoding, OpenStreetMap Nominatim |
 | Weather and air quality | Open-Meteo model outputs; source times and units shown |
 | Encyclopedia / nearby places | Wikipedia summaries and geographic search |
@@ -77,7 +93,7 @@ A separate scene contains textured worlds, an animated solar surface and corona,
 | Wind flow | Open-Meteo 10 m wind, 10° grid interpolated; not a forecast product |
 | Earthquake layer, event log, Palantír blips | USGS M2.5+ daily GeoJSON; reports may be revised |
 | Natural events | NASA EONET open events from the last ten days |
-| Curated nuclear, conflict, cable, flight, fault and population layers | Bundled datasets and schematic connections; not live or exhaustive |
+| Curated hypocrisy arcs, nuclear, conflict, cable, flight, fault and population layers | Bundled datasets and schematic connections; not live or exhaustive; Shoggoth verdicts are satire |
 | Case files / volcano and mission briefs | Links to the respective primary sources inside the app |
 
 External services may be unavailable or rate-limited. This is an exploratory atlas, not an emergency alert service. Editorial commentary and verdicts are satire.
@@ -93,7 +109,7 @@ node --test tests/*.test.js
 
 Vite serves `/`, matching the current deployment base, and writes production assets to `dist/`. No API keys or backend are required. The bundled 8K imagery makes initial loading substantial. Pixel ratio is capped at 2; the city map and solar atlas load on demand. WebGL2 is required for the city map. Bloom can be disabled on slower graphics hardware.
 
-Keyboard: `P` Palantír, `H` diagnostics, `B` bloom, `A` aurora, `T` atmosphere, `O` orbital hardware, `S` solar atlas, `L` city labels, `R` stars, `X` hover inspection, `G` guided tour, `Escape` close/return. Shortcuts are ignored while typing. Reduced-motion handling freezes polar-light evolution and covers automatic globe rotation, Shoggoth animation and text transitions; individual scene effects can also be disabled in the director controls.
+Keyboard: `Ctrl+K` / `⌘K` Command Palette, `P` Palantír, `H` diagnostics, `B` bloom, `A` aurora, `T` atmosphere, `O` orbital hardware, `S` solar atlas, `L` city labels, `R` stars, `X` hover inspection, `G` guided tour, `Escape` close/return. Shortcuts are ignored while typing. Reduced-motion handling freezes polar-light evolution and covers automatic globe rotation, Shoggoth animation and text transitions; individual scene effects can also be disabled in the director controls.
 
 ## Validation
 
