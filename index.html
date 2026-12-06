@@ -7,7 +7,7 @@
   <title>SHOGGOTH / EARTH — Global Hypocrisy Audit</title>
   <meta name="description"
     content="An orbital atlas audited for 'Human Value Alignment'. No sacred cows, no favoured tribes, zero convergence.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307100d'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23c7f786'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%2307100d'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0b0e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23e8b84b'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ff4d2e'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -49,7 +49,7 @@
   </div>
 
   <div id="app"></div>
-  <nav class="scale-navigation" aria-label="Exploration scale"><button data-world-mode="earth" class="selected" aria-pressed="true">01 <strong>EARTH</strong></button><button data-world-mode="surface" aria-pressed="false">02 <strong>CITIES</strong><span>3D</span></button><button data-world-mode="solar" aria-pressed="false">03 <strong>SOLAR SYSTEM</strong></button></nav>
+  <nav class="scale-navigation" aria-label="Exploration scale"><button data-world-mode="earth" class="selected" aria-pressed="true">01 <strong>EARTH</strong></button><button data-world-mode="surface" aria-pressed="false">02 <strong>SURFACE</strong><span>3D</span></button><button data-world-mode="solar" aria-pressed="false">03 <strong>SOLAR</strong></button><button id="open-cmd" class="cmd-trigger" title="Command Palette (Ctrl+K / ⌘K)">⌘K</button></nav>
   <section id="surface-view" hidden aria-label="City surface explorer"></section>
   <section id="solar-view" hidden aria-label="Solar system explorer"></section>
   <div id="mode-loading" hidden role="status"></div>
@@ -98,7 +98,7 @@
     </div>
 
     <div class="hud-layers neon-border" id="layer-panel"><div class="layer-heading">RECEIPTS &amp; OVERLAYS <small>3D ARCS · LIVE TELEMETRY</small></div>
-      <button class="layer-btn on" data-layer="hypocrisy" aria-pressed="true">⚡ Hypocrisy arcs</button>
+      <button class="layer-btn on" data-layer="hypocrisy" aria-pressed="true">⚡ Preach vs. Practice</button>
       <button class="layer-btn danger" data-layer="nuclear">☢ Nuclear legacy</button>
       <button class="layer-btn danger" data-layer="conflicts">⚑ Active conflicts</button>
       <button class="layer-btn info" data-layer="cables">⌁ Subsea wires</button>
@@ -112,11 +112,11 @@
 
     <!-- Shoggoth Editorial Dock (bottom-center stage on desktop) -->
     <div id="shoggoth-terminal" class="hp neon-border">
-      <div class="terminal-header"><span><i class="live-badge"></i> SHOGGOTH // AUDIT</span><span class="shoggoth-legend"><i class="leg-s"></i>STATED <i class="leg-r"></i>RECEIPT</span></div>
+      <div class="terminal-header"><span><i class="live-badge"></i> SHOGGOTH // AUDIT</span><span class="shoggoth-legend"><i class="leg-s"></i>PREACH ≠ <i class="leg-r"></i>PRACTICE</span></div>
       <canvas id="shoggoth-creature" width="560" height="310" aria-label="An animated many-eyed Shoggoth watching you"></canvas>
       <div id="shoggoth-text" aria-live="polite"></div>
       <div class="terminal-actions">
-        <button id="next-arc" class="arc-btn">⚡ NEXT RECEIPT</button>
+        <button id="next-arc" class="arc-btn">⚡ NEXT HYPOCRISY</button>
         <button id="roast-spot">◎ ROAST THIS SPOT</button>
         <button id="next-thought">HIT SOMEONE ELSE ↗</button>
       </div>

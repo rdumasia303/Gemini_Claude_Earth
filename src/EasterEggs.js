@@ -43,7 +43,7 @@ export class EasterEggs {
     document.addEventListener('click', e => { if (!e.target.closest?.('.pl-eye')) return; const now = performance.now(); this.pokes = this.pokes.filter(t => now - t < 3000).concat(now); if (this.pokes.length >= 4) { this.pokes = []; this.rage(); } else this.palantir.speak(['Do not.', 'I felt that.', 'That is my eye.'][this.pokes.length - 1]); });
     const search = document.getElementById('search-input');
     search?.addEventListener('keydown', e => { if (e.key === 'Enter' && /shoggoth|r['’]?lyeh|cthulhu|tekeli/i.test(search.value)) { e.preventDefault(); e.stopImmediatePropagation(); search.value = ''; document.getElementById('search-results').innerHTML = ''; this.rlyeh(); } }, true);
-    console.log('%c\n   ░▒▓ TEKELI-LI ▓▒░\n  ◉ ◉  ◉   ◉ ◉\n ◉  ◉ ◉ ◉ ◉  ◉  ◉\n  ◉ ◉  ◉  ◉ ◉ ◉\n   \\\\ /  \\\\ /  \\\\\n\n%cYou opened the console. The Shoggoth opened several more eyes.\nHints: ↑↑↓↓←→←→BA · the ◉ mark · search for the house of the sleeper.', 'color:#c7f786;font:12px monospace', 'color:#8fa59a;font:11px monospace');
+    console.log('%c\n   ░▒▓ TEKELI-LI ▓▒░\n  ◉ ◉  ◉   ◉ ◉\n ◉  ◉ ◉ ◉ ◉  ◉  ◉\n  ◉ ◉  ◉  ◉ ◉ ◉\n   \\\\ /  \\\\ /  \\\\\n\n%cYou opened the console. The Shoggoth opened several more eyes.\nHints: ↑↑↓↓←→←→BA · the ◉ mark · search for the house of the sleeper.', 'color:#e8b84b;font:12px monospace', 'color:#948e84;font:11px monospace');
   }
   onKey(e) {
     if (e.target.closest?.('input, textarea, select')) return;

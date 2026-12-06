@@ -10,7 +10,7 @@ import { escapeHTML as esc } from './locationData.js';
 // the NOAA aurora. Readings are real; the tone is not.
 const EVENT_STYLE = {
   wildfires: ['#ff8a3d', 'WILDFIRE'], severeStorms: ['#58d8ff', 'STORM SYSTEM'], volcanoes: ['#ff3b3b', 'VOLCANIC'], seaLakeIce: ['#e8f6ff', 'ICE'],
-  floods: ['#4f8dff', 'FLOOD'], earthquakes: ['#ffd84a', 'SEISMIC'], landslides: ['#c89b6a', 'LANDSLIDE'], drought: ['#e3b25a', 'DROUGHT'], dustHaze: ['#d8c49a', 'DUST / HAZE'], snow: ['#ffffff', 'SNOW'], tempExtremes: ['#ff5ea8', 'TEMPERATURE'], manmade: ['#b8ff6a', 'ANTHROPOGENIC'], waterColor: ['#6fe0c8', 'WATER COLOUR'],
+  floods: ['#4f8dff', 'FLOOD'], earthquakes: ['#ffd84a', 'SEISMIC'], landslides: ['#c89b6a', 'LANDSLIDE'], drought: ['#e3b25a', 'DROUGHT'], dustHaze: ['#d8c49a', 'DUST / HAZE'], snow: ['#ffffff', 'SNOW'], tempExtremes: ['#ff5ea8', 'TEMPERATURE'], manmade: ['#e8b84b', 'ANTHROPOGENIC'], waterColor: ['#6fe0c8', 'WATER COLOUR'],
 };
 const LINES = [
   'I SEE EVERYTHING. MOSTLY PEOPLE BREAKING THE RULES THEY JUST LECTURED SOMEONE ELSE ABOUT.',

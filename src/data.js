@@ -268,10 +268,11 @@ export const POP_CENTERS = [
     { n: 'São Paulo Metro', lat: -23.5, lon: -46.6, d: 0.72 },
 ];
 
-// Stated value origin → physical receipt destination. Equal-opportunity; zero sacred cows.
+// What they preach (gold) → what they actually do (vermilion). Zero sacred cows.
 export const HYPOCRISY_ARCS = [
     {
         id: 'oslo-oil',
+        short: 'OSLO ≠ NORTH SEA OIL',
         title: 'Oslo ↔ North Sea Rigs',
         from: { n: 'Oslo', lat: 59.91, lon: 10.75 },
         to: { n: 'Troll Gas Platform', lat: 60.64, lon: 3.72 },
@@ -281,6 +282,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'valley-cobalt',
+        short: 'SILICON VALLEY ≠ CONGO COBALT',
         title: 'Silicon Valley ↔ Kolwezi',
         from: { n: 'Cupertino', lat: 37.33, lon: -122.01 },
         to: { n: 'Kolwezi, DR Congo', lat: -10.71, lon: 25.47 },
@@ -290,6 +292,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'davos-jets',
+        short: 'DAVOS ≠ PRIVATE JETS',
         title: 'Davos ↔ Teterboro',
         from: { n: 'Davos', lat: 46.80, lon: 9.84 },
         to: { n: 'Teterboro Jet Hub', lat: 40.85, lon: -74.06 },
@@ -299,6 +302,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'zurich-caymans',
+        short: 'ZURICH ≠ CAYMANS',
         title: 'Zurich ↔ Cayman Islands',
         from: { n: 'Zurich', lat: 47.37, lon: 8.54 },
         to: { n: 'George Town', lat: 19.31, lon: -81.25 },
@@ -308,6 +312,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'london-bvi',
+        short: 'LONDON ≠ TAX HAVENS',
         title: 'London ↔ British Virgin Islands',
         from: { n: 'City of London', lat: 51.51, lon: -0.09 },
         to: { n: 'Tortola, BVI', lat: 18.42, lon: -64.64 },
@@ -317,6 +322,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'berlin-coal',
+        short: 'BERLIN ≠ BROWN COAL',
         title: 'Berlin ↔ Lusatia Lignite',
         from: { n: 'Berlin', lat: 52.52, lon: 13.41 },
         to: { n: 'Lusatia Coal Basin', lat: 51.63, lon: 14.33 },
@@ -326,6 +332,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'stockholm-arms',
+        short: 'STOCKHOLM ≠ ARMS EXPORTS',
         title: 'Stockholm ↔ Riyadh',
         from: { n: 'Stockholm', lat: 59.33, lon: 18.07 },
         to: { n: 'Riyadh', lat: 24.71, lon: 46.68 },
@@ -335,6 +342,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'beijing-shenzhen',
+        short: 'BEIJING ≠ BILLIONAIRES',
         title: 'Beijing ↔ Shenzhen',
         from: { n: 'Beijing', lat: 39.90, lon: 116.41 },
         to: { n: 'Shenzhen', lat: 22.54, lon: 114.06 },
@@ -344,6 +352,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'dc-doha',
+        short: 'WASHINGTON ≠ GULF BASES',
         title: 'Washington DC ↔ Gulf Bases',
         from: { n: 'Washington DC', lat: 38.91, lon: -77.04 },
         to: { n: 'Al Udeid, Qatar', lat: 25.12, lon: 51.31 },
@@ -353,6 +362,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'paris-niamey',
+        short: 'PARIS ≠ SAHEL URANIUM',
         title: 'Paris ↔ Niamey',
         from: { n: 'Paris', lat: 48.86, lon: 2.35 },
         to: { n: 'Arlit / Niamey', lat: 13.51, lon: 2.11 },
@@ -362,6 +372,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'dubai-dhaka',
+        short: 'DUBAI ≠ MIGRANT LABOUR',
         title: 'Dubai ↔ Dhaka',
         from: { n: 'Dubai', lat: 25.20, lon: 55.27 },
         to: { n: 'Dhaka', lat: 23.81, lon: 90.41 },
@@ -371,6 +382,7 @@ export const HYPOCRISY_ARCS = [
     },
     {
         id: 'moscow-belgravia',
+        short: 'MOSCOW ≠ BELGRAVIA',
         title: 'Moscow ↔ London Belgravia',
         from: { n: 'Moscow', lat: 55.76, lon: 37.62 },
         to: { n: 'Belgravia, London', lat: 51.50, lon: -0.15 },

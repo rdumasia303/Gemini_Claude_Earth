@@ -1,8 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 :root {
-  --ink:#e7ece6;
-  --muted:#8e9c99;
-  --acid:#c7f786;
+  --ink:#f2eee6;
+  --muted:#948e84;
+  --acid:#e8b84b;
   --line:#ffffff20;
   --mono:'JetBrains Mono',monospace;
   --sans:'DM Sans',sans-serif
@@ -15,7 +15,7 @@
 }
 
 body {
-  background:#030908;
+  background:#08080a;
   color:var(--ink);
   font-family:var(--sans);
   overflow:hidden
@@ -59,7 +59,7 @@ canvas {
   inset:0;
   z-index:2;
   pointer-events:none;
-  background:linear-gradient(90deg,#030908ed 0%,#03090860 23%,transparent 43%,transparent 66%,#030908a8 85%,#030908ed),linear-gradient(0deg,#030908 0%,transparent 25%,transparent 80%,#030908 100%)
+  background:linear-gradient(90deg,#08080aed 0%,#08080a60 23%,transparent 43%,transparent 66%,#08080aa8 85%,#08080aed),linear-gradient(0deg,#08080a 0%,transparent 25%,transparent 80%,#08080a 100%)
 }
 
 #scanlines,.hud-frame {
@@ -144,7 +144,7 @@ canvas {
   height:5px;
   background:var(--acid);
   border-radius:50%;
-  box-shadow:0 0 9px #c7f78680
+  box-shadow:0 0 9px #e8b84b80
 }
 
 .planet-heading {
@@ -424,8 +424,8 @@ canvas {
 
 .layer-btn:hover,.layer-btn.on {
   color:var(--acid);
-  border-color:#c7f78670;
-  background:#c7f78610
+  border-color:#e8b84b70;
+  background:#e8b84b10
 }
 
 .layer-btn .live-badge {
@@ -435,7 +435,7 @@ canvas {
 #tour-btn {
   margin-left:auto;
   color:var(--acid);
-  border-color:#c7f78655
+  border-color:#e8b84b55
 }
 
 .orbital-caption {
@@ -488,7 +488,7 @@ canvas {
   top:340px;
   width:280px;
   background:linear-gradient(155deg,#132317bd,#07100ed9);
-  border:1px solid #c7f78636;
+  border:1px solid #e8b84b36;
   border-radius:5px;
   overflow:hidden
 }
@@ -533,7 +533,7 @@ canvas {
 
 #shoggoth-text {
   font:12px/1.65 var(--sans);
-  color:#d5dfd0;
+  color:#e5dfd2;
   padding:14px 16px;
   min-height:112px
 }
@@ -622,9 +622,9 @@ canvas {
   bottom:0;
   width:min(450px,100%);
   z-index:40;
-  background:#09130ff5;
+  background:#121216f5;
   backdrop-filter:blur(25px);
-  border-left:1px solid #c7f78640;
+  border-left:1px solid #e8b84b40;
   transform:translateX(100%);
   transition:transform .4s;
   overflow:auto
@@ -637,7 +637,7 @@ canvas {
 .wiki-header {
   position:sticky;
   top:0;
-  background:#09130f;
+  background:#121216;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -696,7 +696,7 @@ canvas {
 
 .dossier-action {
   padding:12px 16px;
-  border:1px solid #c7f78670;
+  border:1px solid #e8b84b70;
   color:var(--acid);
   font:10px var(--mono);
   margin:8px 0 20px
@@ -712,7 +712,7 @@ canvas {
   position:fixed;
   z-index:32;
   background:#07120ff2;
-  border:1px solid #c7f78650;
+  border:1px solid #e8b84b50;
   border-radius:4px;
   padding:17px;
   max-width:300px;
@@ -744,7 +744,7 @@ canvas {
   position:fixed;
   inset:0;
   z-index:100;
-  background:#030908;
+  background:#08080a;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -949,7 +949,7 @@ body.cinema .view-tools {
     flex-direction:column
   }
   #vignette {
-    background:linear-gradient(0deg,#030908 0%,transparent 50%,#03090899 80%,#030908)
+    background:linear-gradient(0deg,#08080a 0%,transparent 50%,#08080a99 80%,#08080a)
   }
   #shoggoth-terminal {
     top:auto;
@@ -1036,7 +1036,7 @@ body.cinema .view-tools {
     margin-top:18px;
     font:8px var(--mono);
     letter-spacing:2px;
-    color:#8fa8a2
+    color:#9c968a
   }
 }
 
@@ -1058,7 +1058,7 @@ body.cinema .view-tools {
 
 .spectral-tabs {
   display:flex;
-  border:1px solid #c7f78630;
+  border:1px solid #e8b84b30;
   border-radius:4px;
   overflow:hidden;
   background:#08120edb
@@ -1072,7 +1072,7 @@ body.cinema .view-tools {
 }
 
 .spectral-tabs button.selected {
-  background:#c7f7861c;
+  background:#e8b84b1c;
   color:var(--acid)
 }
 

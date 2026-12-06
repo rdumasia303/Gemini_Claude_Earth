@@ -129,22 +129,21 @@ void main(){
   color=mix(vec3(.004,.018,.026),relief,land)*(.2+.8*max(ndl,0.));
   color+=contours*land*vec3(.16,.3,.15);
  }
- // Palantír: the planet as a dark scrying glass. Coastlines and relief become
- // luminous contour ink; cities burn as embers.
+ // Palantír: volcanic obsidian scrying glass — gilded coastlines, ember cities, copper rim.
  if(uPalantir>0.){
   float e=vElevation;float fw=max(fwidth(e),1e-5);
   float isLand=smoothstep(-.8,.8,(e-.006)/fw);
   float coast=1.-smoothstep(.6,1.6,abs(e-.006)/fw);
   float ef=fract(e*9.);float iso=(1.-smoothstep(.5,1.5,min(ef,1.-ef)/max(fwidth(e*9.),1e-4)))*smoothstep(.02,.06,e);
-  vec3 ink=mix(vec3(.0,.006,.01),vec3(.012,.035,.035),isLand);
-  ink+=vec3(.3,1.,.6)*coast*.9;
-  ink+=vec3(.1,.5,.32)*iso*isLand*.35;
+  vec3 ink=mix(vec3(.009,.007,.008),vec3(.032,.022,.018),isLand);
+  ink+=vec3(.96,.68,.24)*coast*.88;
+  ink+=vec3(.65,.34,.14)*iso*isLand*.32;
   vec2 g=abs(fract(vUv*vec2(36.,18.))-.5);vec2 gw=fwidth(vUv*vec2(36.,18.));
   float grid=max(1.-smoothstep(.5,1.5,(.5-g.x)/gw.x),1.-smoothstep(.5,1.5,(.5-g.y)/gw.y));
-  ink+=vec3(.05,.3,.2)*grid*.22;
-  ink+=vec3(1.,.55,.16)*pow(li,1.2)*3.;
+  ink+=vec3(.45,.22,.12)*grid*.2;
+  ink+=vec3(1.,.42,.12)*pow(li,1.2)*3.1;
   ink*=.6+.4*smoothstep(-.3,.4,geo);
-  float rim=pow(1.-max(dot(radial,V),0.),5.);ink+=vec3(.2,.9,.55)*rim*.25;
+  float rim=pow(1.-max(dot(radial,V),0.),5.);ink+=vec3(1.,.48,.18)*rim*.3;
   color=mix(color,ink,uPalantir);
  }
  gl_FragColor=vec4(color,1.);
@@ -215,7 +214,7 @@ void main(){
   color+=vec3(.3,1.,.3)*g*.28+vec3(1.,.4,.1)*g*.04;}
  if(uPalantir>0.){
   vec2 s=atmSphere(cameraPosition,rd,ATM_TOP);float path=max(0.,s.y-max(s.x,0.));
-  vec3 halo=vec3(.2,1.,.6)*pow(path/.55,3.)*.16;
+  vec3 halo=vec3(1.,.52,.18)*pow(path/.55,3.)*.18;
   color=mix(color,halo,uPalantir);a*=1.-uPalantir;
  }
  gl_FragColor=vec4(color,a);

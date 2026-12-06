@@ -2,11 +2,14 @@ export const DESTINATIONS = [
   { name: 'Manhattan', country: 'United States', lat: 40.7074, lon: -74.0104, zoom: 15.3, tag: '$12M BROWNSTONES WITH PROTEST SIGNS', wiki: 'Manhattan' },
   { name: 'London', country: 'United Kingdom', lat: 51.5145, lon: -0.0804, zoom: 16, tag: 'STOLEN ART & KLEPTOCRAT CONCIERGE', wiki: 'London' },
   { name: 'Tokyo', country: 'Japan', lat: 35.6812, lon: 139.7671, zoom: 15.7, tag: 'SPOTLESS TRAINS / 70-HOUR WEEKS', wiki: 'Tokyo' },
-  { name: 'Dubai', country: 'United Arab Emirates', lat: 25.1972, lon: 55.2744, zoom: 15.7, tag: 'INFLUENCER TAX HAVEN / PASSPORTS HELD', wiki: 'Dubai' },
-  { name: 'Singapore', country: 'Singapore', lat: 1.2834, lon: 103.8515, zoom: 16, tag: 'NO CHEWING GUM / SPOTLESS AUTOCRACY', wiki: 'Singapore' },
-  { name: 'Paris', country: 'France', lat: 48.8584, lon: 2.2945, zoom: 15.8, tag: 'RIOTS BY DAY / €4,000 HANDBAGS BY NIGHT', wiki: 'Paris' },
-  { name: 'Hong Kong', country: 'China', lat: 22.2801, lon: 114.1587, zoom: 16, tag: 'FREE MARKETS MEET SECURITY LAW', wiki: 'Hong_Kong' },
-  { name: 'San Francisco', country: 'United States', lat: 37.7897, lon: -122.4005, zoom: 16, tag: 'SAVING HUMANITY / BANNING APARTMENTS', wiki: 'San_Francisco' },
+  { name: 'Dubai', country: 'United Arab Emirates', lat: 25.1972, lon: 55.2744, zoom: 15.4, tag: 'INFLUENCER TAX HAVEN / PASSPORTS HELD', wiki: 'Dubai' },
+  { name: 'Hong Kong', country: 'China', lat: 22.2801, lon: 114.1587, zoom: 15.4, tag: 'VERTICAL CLIFFS MEET SECURITY LAW', wiki: 'Hong_Kong' },
+  { name: 'San Francisco', country: 'United States', lat: 37.7897, lon: -122.4005, zoom: 15.5, tag: 'SAVING HUMANITY / BANNING APARTMENTS', wiki: 'San_Francisco' },
+  { name: 'Rio de Janeiro', country: 'Brazil', lat: -22.9519, lon: -43.2105, zoom: 14.3, tag: 'PENTHOUSES ABOVE GRANITE & FAVELAS', wiki: 'Rio_de_Janeiro' },
+  { name: 'Matterhorn', country: 'Switzerland / Italy', lat: 45.9763, lon: 7.6586, zoom: 13.6, tag: '4,478M ROCK · ZERO HYPOCRISY', wiki: 'Matterhorn' },
+  { name: 'Grand Canyon', country: 'United States', lat: 36.0998, lon: -112.1125, zoom: 13.4, tag: 'SIX MILLION YEARS OF GEOLOGICAL HONESTY', wiki: 'Grand_Canyon' },
+  { name: 'Singapore', country: 'Singapore', lat: 1.2834, lon: 103.8515, zoom: 15.8, tag: 'NO CHEWING GUM / SPOTLESS AUTOCRACY', wiki: 'Singapore' },
+  { name: 'Paris', country: 'France', lat: 48.8584, lon: 2.2945, zoom: 15.6, tag: 'RIOTS BY DAY / €4,000 HANDBAGS BY NIGHT', wiki: 'Paris' },
 ];
 export function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));

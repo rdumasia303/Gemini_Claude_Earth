@@ -51,10 +51,10 @@ void main(){
  col*=1.-uVignette*smoothstep(.12,.7,r2*2.2);
  float g=rnd(vUv*vec2(1731.,977.))-.5;col+=g*uGrain*(1.-dot(col,vec3(.33))*.6);
  if(uPalantir>0.){
-  // Scrying glass: phosphor tint, scanlines and a slow sweeping refresh band.
-  float lum=dot(col,vec3(.3,.59,.11));vec3 tint=mix(col,vec3(.55,1.,.7)*lum*1.2+col*.35,uPalantir*.35);
+  // Scrying glass: volcanic amber tint, scanlines and a slow sweeping refresh band.
+  float lum=dot(col,vec3(.3,.59,.11));vec3 tint=mix(col,vec3(1.,.72,.42)*lum*1.18+col*.35,uPalantir*.34);
   float scan=.93+.07*sin(vUv.y*900.);float sweep=exp(-pow(fract(vUv.y-uTime*.07)-.5,2.)*900.)*.06;
-  col=mix(col,tint*scan+vec3(.3,1.,.6)*sweep,uPalantir);
+  col=mix(col,tint*scan+vec3(1.,.55,.22)*sweep,uPalantir);
  }
  gl_FragColor=vec4(col,1.);
 }`,

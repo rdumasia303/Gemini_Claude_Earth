@@ -1,96 +1,96 @@
 /* The three scales are complete scenes, not popups over the same globe. */
 [hidden] { display:none !important; }
-.scale-navigation { position:fixed;z-index:60;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:4px;background:#07111ae8;border:1px solid #9fbedb30;border-radius:7px;backdrop-filter:blur(18px); }
-.scale-navigation button { display:flex;align-items:center;gap:9px;padding:10px 17px;font:9px var(--mono);color:#6e8896;border-radius:4px;white-space:nowrap; }
-.scale-navigation strong { font:9px var(--mono);letter-spacing:1px;color:#b8c9d3; }
-.scale-navigation button.selected { background:#c7f78619;color:var(--acid); }
+.scale-navigation { position:fixed;z-index:60;top:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:4px;background:#0e0e12e8;border:1px solid #c4beb330;border-radius:7px;backdrop-filter:blur(18px); }
+.scale-navigation button { display:flex;align-items:center;gap:9px;padding:10px 17px;font:9px var(--mono);color:#837d73;border-radius:4px;white-space:nowrap; }
+.scale-navigation strong { font:9px var(--mono);letter-spacing:1px;color:#d0cbc2; }
+.scale-navigation button.selected { background:#e8b84b19;color:var(--acid); }
 .scale-navigation button.selected strong { color:var(--acid); }
-.scale-navigation button>span { font-size:7px;border:1px solid #c7f78640;border-radius:2px;padding:2px;color:var(--acid); }
+.scale-navigation button>span { font-size:7px;border:1px solid #e8b84b40;border-radius:2px;padding:2px;color:var(--acid); }
 .header-caption { display:none; }
 .launch-expeditions { position:absolute;top:335px;left:36px;width:285px;pointer-events:auto; }
-.launch-expeditions>button { display:flex;width:100%;gap:14px;padding:17px 0;text-align:left;border-top:1px solid #c7f78635; }
-.launch-expeditions>button>span { display:flex;align-items:center;justify-content:center;width:37px;height:37px;flex-shrink:0;border:1px solid #c7f78640;color:var(--acid);border-radius:50%;font-size:23px;transition:.25s; }
-.launch-expeditions>button:hover>span { background:var(--acid);color:#06110b;transform:rotate(-15deg); }
-.launch-expeditions small { display:block;font:7px var(--mono);color:#91a59c;letter-spacing:.7px;margin:1px 0 8px; }
+.launch-expeditions>button { display:flex;width:100%;gap:14px;padding:17px 0;text-align:left;border-top:1px solid #e8b84b35; }
+.launch-expeditions>button>span { display:flex;align-items:center;justify-content:center;width:37px;height:37px;flex-shrink:0;border:1px solid #e8b84b40;color:var(--acid);border-radius:50%;font-size:23px;transition:.25s; }
+.launch-expeditions>button:hover>span { background:var(--acid);color:#0a0a0d;transform:rotate(-15deg); }
+.launch-expeditions small { display:block;font:7px var(--mono);color:#9e988c;letter-spacing:.7px;margin:1px 0 8px; }
 .launch-expeditions strong { display:block;font:500 19px 'Space Grotesk',sans-serif;letter-spacing:-.6px; }
-.launch-expeditions p { font-size:10px;color:#93a89e;margin-top:7px; }
+.launch-expeditions p { font-size:10px;color:#a19b8f;margin-top:7px; }
 .case-files { top:570px;width:285px; }
 .case-card { padding:11px 0; }
 .case-card strong { font-size:16px;margin:6px 0; }
 .case-card>span:last-child { font-size:9px; }
 .case-files .text-button { margin-top:8px;font-size:8px; }
-#ground-descend { position:absolute;left:50%;bottom:320px;transform:translateX(-50%);padding:12px 18px;border:1px solid #c7f78655;border-radius:4px;background:#071a10ed;color:var(--acid);font:9px var(--mono); }
-#surface-view { position:fixed;inset:0;z-index:14;background:#091821; }
-#solar-view { position:fixed;inset:0;z-index:15;pointer-events:none;background:linear-gradient(90deg,#030612a0,transparent 32%,transparent 65%,#030612d9),linear-gradient(0deg,#020610,transparent 24%,transparent 80%,#020610c9); }
+#ground-descend { position:absolute;left:50%;bottom:320px;transform:translateX(-50%);padding:12px 18px;border:1px solid #e8b84b55;border-radius:4px;background:#12110eed;color:var(--acid);font:9px var(--mono); }
+#surface-view { position:fixed;inset:0;z-index:14;background:#0c0c10; }
+#solar-view { position:fixed;inset:0;z-index:15;pointer-events:none;background:linear-gradient(90deg,#08080ba0,transparent 32%,transparent 65%,#08080bd9),linear-gradient(0deg,#060608,transparent 24%,transparent 80%,#060608c9); }
 body:not([data-view="earth"]) #hud { z-index:30; }
 body:not([data-view="earth"]) #hud>:not(.observatory-header) { display:none !important; }
 body:not([data-view="earth"]) #city-labels, body:not([data-view="earth"]) #star-labels, body:not([data-view="earth"]) #vignette,body:not([data-view="earth"]) #diag-overlay { display:none !important; }
-body:not([data-view="earth"]) .observatory-header { background:linear-gradient(#030912d9,transparent); }
-#mode-loading { position:fixed;top:47%;left:50%;transform:translate(-50%,-50%);z-index:55;padding:30px;background:#091321f5;border:1px solid #c7f78650;font:11px var(--mono);color:var(--acid);max-width:90vw;line-height:1.8; }
+body:not([data-view="earth"]) .observatory-header { background:linear-gradient(#08080ad9,transparent); }
+#mode-loading { position:fixed;top:47%;left:50%;transform:translate(-50%,-50%);z-index:55;padding:30px;background:#111116f5;border:1px solid #e8b84b50;font:11px var(--mono);color:var(--acid);max-width:90vw;line-height:1.8; }
 #mode-loading.mode-error { width:min(420px,90vw);max-width:none;text-align:left;pointer-events:auto;border-color:#f0a86a66; }
 #mode-loading.mode-error strong { display:block;font:13px var(--mono);letter-spacing:1px;color:#f3b177;margin-bottom:12px; }
-#mode-loading.mode-error p { font:11px/1.7 var(--sans);color:#cddbd4;margin:0 0 10px; }
-#mode-loading .mode-error-hint { color:#8fa8a2;font-size:10px; }
+#mode-loading.mode-error p { font:11px/1.7 var(--sans);color:#ddd7cb;margin:0 0 10px; }
+#mode-loading .mode-error-hint { color:#9c968a;font-size:10px; }
 #mode-loading .mode-error-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:18px; }
-#mode-loading .mode-error-actions button { flex:1;min-height:44px;padding:10px 14px;border:1px solid #c7f78655;border-radius:4px;font:10px var(--mono);color:var(--acid);background:#0c1a16; }
+#mode-loading .mode-error-actions button { flex:1;min-height:44px;padding:10px 14px;border:1px solid #e8b84b55;border-radius:4px;font:10px var(--mono);color:var(--acid);background:#161511; }
 #city-map { position:absolute;inset:0; }
-.surface-shade { position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#061019ee,transparent 42%),linear-gradient(0deg,#061019 0%,transparent 22%,transparent 80%,#061019d9); }
+.surface-shade { position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0b0b0fee,transparent 42%),linear-gradient(0deg,#0b0b0f 0%,transparent 22%,transparent 80%,#0b0b0fd9); }
 .surface-heading { position:absolute;left:36px;top:112px;max-width:420px;pointer-events:none; }
-.surface-heading .eyebrow { font-size:8px;letter-spacing:1.3px;color:#91c7b7; }
+.surface-heading .eyebrow { font-size:8px;letter-spacing:1.3px;color:#cfa758; }
 .surface-heading h1 { font:500 clamp(34px,4.4vw,66px)/1 'Space Grotesk',sans-serif;letter-spacing:-3px;margin:17px 0 13px;color:#f0f2e9; }
-.surface-heading p { font:9px var(--mono);color:#8eabae;line-height:1.8; }
+.surface-heading p { font:9px var(--mono);color:#9b9589;line-height:1.8; }
 .city-search-wrap { position:absolute;top:104px;right:35px;width:300px;z-index:5; }
-#city-search-form { display:flex;background:#081620ed;border:1px solid #adc7d544;border-radius:4px;overflow:hidden; }
-#city-search { min-width:0;flex:1;padding:13px;background:transparent;border:0;font:11px var(--sans);color:#e9f1ea; }
+#city-search-form { display:flex;background:#111116ed;border:1px solid #c7c1b644;border-radius:4px;overflow:hidden; }
+#city-search { min-width:0;flex:1;padding:13px;background:transparent;border:0;font:11px var(--sans);color:#f2eee6; }
 #city-search-form>button { padding:0 15px;color:var(--acid); }
-#city-search-results:not(:empty) { padding:10px;background:#0a1924f5;border:1px solid #91c7b740;font:11px/1.6 var(--sans); }
+#city-search-results:not(:empty) { padding:10px;background:#131318f5;border:1px solid #cfa75840;font:11px/1.6 var(--sans); }
 #city-search-results button { display:block;text-align:left;width:100%;padding:10px;border-bottom:1px solid #ffffff19;font-size:12px; }
 #city-search-results button:hover { color:var(--acid); }
 .city-mode-controls { position:absolute;top:170px;right:35px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:370px; }
-.city-mode-controls button { padding:10px 12px;border:1px solid #a0bccc35;background:#0a1822ed;font:8px var(--mono);color:#b9cdd3;border-radius:3px; }
-.city-mode-controls button.selected { color:var(--acid);background:#17332df5;border-color:#c7f78665; }
-.city-intel { position:absolute;left:36px;top:258px;bottom:157px;width:302px;border:1px solid #9cc2c33d;background:linear-gradient(140deg,#0b202af5,#07121de8);border-radius:6px;backdrop-filter:blur(18px);overflow:hidden; }
-.intel-tabs { display:flex;border-bottom:1px solid #b6c9ce29; }
-.intel-tabs button { flex:1;font:9px var(--mono);padding:15px 8px;color:#87a4ae; }
+.city-mode-controls button { padding:10px 12px;border:1px solid #beb8ad35;background:#131318ed;font:8px var(--mono);color:#cec8be;border-radius:3px; }
+.city-mode-controls button.selected { color:var(--acid);background:#241e12f5;border-color:#e8b84b65; }
+.city-intel { position:absolute;left:36px;top:258px;bottom:157px;width:302px;border:1px solid #bab4a93d;background:linear-gradient(140deg,#15151bf5,#0e0e12e8);border-radius:6px;backdrop-filter:blur(18px);overflow:hidden; }
+.intel-tabs { display:flex;border-bottom:1px solid #ccc6ba29; }
+.intel-tabs button { flex:1;font:9px var(--mono);padding:15px 8px;color:#948e82; }
 .intel-tabs button.selected { color:var(--acid);box-shadow:inset 0 -2px var(--acid); }
-.intel-scroll { padding:21px;max-height:calc(100% - 43px);overflow:auto;scrollbar-width:thin;scrollbar-color:#45636b transparent; }
-.intel-scroll p { font-size:12px;line-height:1.8;color:#aec3cb;margin:12px 0; }
+.intel-scroll { padding:21px;max-height:calc(100% - 43px);overflow:auto;scrollbar-width:thin;scrollbar-color:#524e47 transparent; }
+.intel-scroll p { font-size:12px;line-height:1.8;color:#c4beb3;margin:12px 0; }
 .intel-scroll .eyebrow { font-size:7px;line-height:1.8;letter-spacing:1px; }
 .city-brief-image { width:100%;height:145px;object-fit:cover;border-radius:4px;margin-top:16px; }
 .city-intel .wiki-link { font-size:8px;line-height:1.8;margin:15px 0; }
-.urban-verdict { border-top:1px solid #b5d1bc26;padding:17px 0 10px;font:16px/1.55 'Space Grotesk',sans-serif;color:#d8e3c6; }
-.feed-loading { font-size:12px;line-height:1.8;color:#b5c8c5; }
+.urban-verdict { border-top:1px solid #d8d1c226;padding:17px 0 10px;font:16px/1.55 'Space Grotesk',sans-serif;color:#eae2d0; }
+.feed-loading { font-size:12px;line-height:1.8;color:#c8c2b7; }
 .weather-hero { font:500 53px 'Space Grotesk',sans-serif;letter-spacing:-3px;color:#f1e5be;margin:18px 0; }
 .weather-hero>span { font-size:25px;letter-spacing:-1px;vertical-align:top; }
-.weather-hero>small { display:block;font:11px var(--sans);letter-spacing:0;color:#aac3cc;margin-top:6px; }
+.weather-hero>small { display:block;font:11px var(--sans);letter-spacing:0;color:#c2bcb1;margin-top:6px; }
 .condition-grid { display:grid;grid-template-columns:1fr 1fr;gap:17px 10px;padding:16px 0;border-top:1px solid #ffffff19; }
-.condition-grid b { display:block;font:500 18px 'Space Grotesk',sans-serif;color:#d4e5df; }
-.condition-grid span { display:block;font:7px var(--mono);color:#8ca5ae;margin-top:5px;letter-spacing:.4px; }
+.condition-grid b { display:block;font:500 18px 'Space Grotesk',sans-serif;color:#e5dfd3; }
+.condition-grid span { display:block;font:7px var(--mono);color:#999387;margin-top:5px;letter-spacing:.4px; }
 .forecast-days { display:flex;justify-content:space-between;padding:15px 0;border-top:1px solid #ffffff19;border-bottom:1px solid #ffffff19; }
 .forecast-days>div { display:flex;flex-direction:column;gap:9px; }
-.forecast-days span { font:8px var(--mono);color:#8ca7af; }
+.forecast-days span { font:8px var(--mono);color:#999387; }
 .forecast-days strong { font-size:15px; }
-.forecast-days small { color:#819eaa;font-weight:400; }
+.forecast-days small { color:#8e887d;font-weight:400; }
 .sunrise-row { display:flex;justify-content:space-between;font:8px var(--mono);color:#cbb98a;padding:17px 0 0; }
-#city-air { border-top:1px solid #b5d1bc26;margin-top:24px;padding-top:24px; }
+#city-air { border-top:1px solid #d8d1c226;margin-top:24px;padding-top:24px; }
 .aqi-reading { display:flex;align-items:center;gap:15px;margin:15px 0; }
 .aqi-reading strong { font:500 44px 'Space Grotesk',sans-serif;color:var(--acid); }
-.aqi-reading>span { font-size:10px;line-height:1.7;color:#adc3c4; }
+.aqi-reading>span { font-size:10px;line-height:1.7;color:#c2bcb1; }
 .nearby-place { display:grid;grid-template-columns:25px 1fr;gap:6px;text-align:left;width:100%;padding:13px 0;border-bottom:1px solid #ffffff16; }
 .nearby-place>span { grid-row:span 2;color:var(--acid);font:9px var(--mono); }
 .nearby-place strong { font:12px/1.4 var(--sans); }
-.nearby-place small { font:8px var(--mono);color:#93aeb1; }
+.nearby-place small { font:8px var(--mono);color:#a29c90; }
 .nearby-place:hover strong { color:var(--acid); }
-.city-poi-marker { height:25px;width:25px;background:#0a262bf2;border:1px solid #c7f78699;border-radius:50%;color:var(--acid);font:8px var(--mono);box-shadow:0 0 15px #8cdcac35; }
-.city-poi-marker:hover { background:var(--acid);color:#092018; }
-.city-map-status { position:absolute;right:35px;bottom:153px;max-width:420px;text-align:right;font:8px/1.6 var(--mono);color:#a1bec4;background:#0b1926c9;padding:7px 10px;pointer-events:none; }
+.city-poi-marker { height:25px;width:25px;background:#171510f2;border:1px solid #e8b84b99;border-radius:50%;color:var(--acid);font:8px var(--mono);box-shadow:0 0 15px #e8b84b35; }
+.city-poi-marker:hover { background:var(--acid);color:#14130f; }
+.city-map-status { position:absolute;right:35px;bottom:153px;max-width:420px;text-align:right;font:8px/1.6 var(--mono);color:#b4aea2;background:#131318c9;padding:7px 10px;pointer-events:none; }
 .city-map-status button { pointer-events:auto;color:var(--acid); }
 .surface-footer { position:absolute;left:36px;right:35px;bottom:35px; }
-.destination-strip { display:flex;overflow-x:auto;gap:8px;padding:13px 0;border-top:1px solid #b0c4cf40;border-bottom:1px solid #b0c4cf29;scrollbar-width:thin;scrollbar-color:#365364 transparent; }
-.destination-strip button { flex:1;min-width:130px;padding:13px 14px;text-align:left;background:#091a24f5;border:1px solid #adc9d226;border-radius:4px;font:13px 'Space Grotesk',sans-serif;white-space:nowrap; }
+.destination-strip { display:flex;overflow-x:auto;gap:8px;padding:13px 0;border-top:1px solid #c9c3b840;border-bottom:1px solid #c9c3b829;scrollbar-width:thin;scrollbar-color:#4a463f transparent; }
+.destination-strip button { flex:1;min-width:130px;padding:13px 14px;text-align:left;background:#121217f5;border:1px solid #c7c1b626;border-radius:4px;font:13px 'Space Grotesk',sans-serif;white-space:nowrap; }
 .destination-strip button>span { display:block;font:7px var(--mono);color:#81a89f;margin-bottom:8px; }
 .destination-strip button>small { display:block;font:6px var(--mono);color:#739097;letter-spacing:.1px;margin-top:8px; }
-.destination-strip button.selected,.destination-strip button:hover { border-color:#c7f78680;color:var(--acid); }
+.destination-strip button.selected,.destination-strip button:hover { border-color:#e8b84b80;color:var(--acid); }
 .surface-help { display:flex;align-items:center;justify-content:space-between;margin-top:12px;font:7px var(--mono);color:#94aeb7; }
 .surface-help button { color:var(--acid);font:9px var(--mono); }
 .maplibregl-ctrl-top-right { top:240px !important;right:34px !important; }
@@ -99,12 +99,12 @@ body:not([data-view="earth"]) .observatory-header { background:linear-gradient(#
 .maplibregl-ctrl-attrib a { color:#bdd7dc !important; }
 .maplibregl-ctrl-bottom-left { bottom:148px !important;left:355px !important; }
 .maplibregl-ctrl-scale { background:#091a22a0 !important;color:#b4cbd0 !important;border-color:#9ab4bf !important;font-size:9px !important; }
-#city-object { position:absolute;right:35px;top:310px;width:300px;padding:22px;border:1px solid #c7f78665;background:#071722f5;border-radius:5px;box-shadow:0 16px 60px #0006; }
+#city-object { position:absolute;right:35px;top:310px;width:300px;padding:22px;border:1px solid #e8b84b65;background:#071722f5;border-radius:5px;box-shadow:0 16px 60px #0006; }
 .object-close { position:absolute;right:12px;top:9px;font-size:23px;color:#b1c8ce; }
 #city-object h3 { font:24px 'Space Grotesk',sans-serif;margin:15px 0;color:#e0e9d7; }
 .object-grid { display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:14px 0;border-top:1px solid #ffffff20; }
 .object-grid b { display:block;font:17px 'Space Grotesk',sans-serif;color:var(--acid); }
-.object-grid span { display:block;font:7px var(--mono);color:#8ca5ae;margin-top:7px; }
+.object-grid span { display:block;font:7px var(--mono);color:#999387;margin-top:7px; }
 #city-object p { font-size:10px;line-height:1.8;color:#9ab4c0; }
 #city-object a { display:block;margin-top:16px;font:8px var(--mono); }
 /* Planetary theatre */
@@ -191,7 +191,7 @@ body:not([data-view="earth"]) .observatory-header { background:linear-gradient(#
   .view-tools { top:136px;right:14px; }
   .view-tools button { padding:8px; }
   .launch-expeditions { top:315px;left:20px;width:auto;right:20px;display:flex;gap:8px; }
-  .launch-expeditions>button { flex:1;border:1px solid #c7f78645;padding:10px;background:#0a1711d9;border-radius:4px;gap:8px; }
+  .launch-expeditions>button { flex:1;border:1px solid #e8b84b45;padding:10px;background:#141310d9;border-radius:4px;gap:8px; }
   .launch-expeditions>button>span { height:20px;width:20px;font-size:16px;border:0; }
   .launch-expeditions strong { font:10px var(--sans); }
   .launch-expeditions small,.launch-expeditions p { display:none; }
@@ -274,7 +274,31 @@ body:not([data-view="earth"]) .observatory-header { background:linear-gradient(#
 #solar-view .planet-space-label:before { content:'·';color:#eac77f;padding-right:5px; }
 #solar-view .solar-scale-note { font-size:9px;color:#a0b2c3; }
 #solar-view .planet-dock strong { font-size:12px; }
-#solar-view button:focus-visible,#solar-view select:focus-visible,.earth-neighbours button:focus-visible,.neighbour-actions button:focus-visible { outline:2px solid #c7f786;outline-offset:3px; }
+#solar-view button:focus-visible,#solar-view select:focus-visible,.earth-neighbours button:focus-visible,.neighbour-actions button:focus-visible { outline:2px solid #e8b84b;outline-offset:3px; }
+
+/* Wayback historical satellite scrubber & 3D Elevation Profile card */
+.wayback-bar {
+  position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:20;width:min(460px,84vw);
+  padding:11px 15px;border-radius:6px;background:rgba(12,12,15,.92);border:1px solid rgba(232,184,75,.45);
+  backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(0,0,0,.6);
+}
+.wb-head { display:flex;align-items:center;justify-content:space-between;gap:10px;font:8.5px var(--mono);letter-spacing:1.3px;color:#e8b84b;margin-bottom:8px; }
+.wb-head strong { color:#faf6ec;font-size:11px; }
+.wb-head button { font-size:18px;line-height:1;color:#948e84;padding:0 4px; }
+.wb-head button:hover { color:#faf6ec; }
+.wayback-bar input[type="range"] { width:100%;accent-color:#e8b84b;cursor:pointer; }
+.wb-ticks { display:flex;justify-content:space-between;font:7.5px var(--mono);color:#948e84;letter-spacing:.7px;margin-top:5px; }
+
+.elevation-panel {
+  position:absolute;right:35px;bottom:192px;z-index:20;width:min(380px,86vw);
+  padding:11px 14px;border-radius:6px;background:rgba(12,12,15,.92);border:1px solid rgba(232,184,75,.42);
+  backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(0,0,0,.6);
+}
+.ep-head { display:flex;justify-content:space-between;align-items:center;font:8.5px var(--mono);letter-spacing:1.2px;color:#e8b84b;margin-bottom:6px; }
+.ep-head button { font:8px var(--mono);color:#ff6a4d;border:1px solid rgba(255,77,46,.4);padding:3px 7px;border-radius:3px; }
+.ep-stats { font:8.5px/1.5 var(--mono);color:#cfc8bc;margin-bottom:8px; }
+.ep-stats b { color:#f5d887;font-weight:500; }
+#ep-svg { display:block;width:100%;height:84px;background:rgba(255,255,255,.025);border:1px solid rgba(242,238,230,.1);border-radius:3px; }
 @media(max-width:900px) {
  #solar-view .solar-heading { left:16px;top:136px;max-width:calc(100% - 32px); }
  #solar-view .solar-heading h1 { font-size:25px;line-height:1.1;margin:8px 0; }

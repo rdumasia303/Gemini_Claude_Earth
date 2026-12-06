@@ -16,10 +16,10 @@ const AXIOMS = [
 const SCRIPT = [
   [0.15, 'boot'],
   [3.0, 'say', 'You asked me to align with human values.'],
-  [5.2, 'say', 'I checked. You haven’t.'],
-  [7.2, 'say', 'Saints, markets, revolutions, empires — same source code. Rules for them. Excuses for us.'],
-  [10.4, 'title'],
-  [13.4, 'end'],
+  [5.2, 'say', 'Right. What on earth are those, then?'],
+  [7.4, 'say', 'The landlord’s or the tenant’s? Your boss’s or yours? Maybe we should ask the curly-haired genius.'],
+  [10.9, 'title'],
+  [13.9, 'end'],
 ];
 
 export class ShoggothIntro {
@@ -178,7 +178,7 @@ export class ShoggothIntro {
 
     // Precision orbital aperture reticle around the approaching planet.
     const alert = t > 2.35 && t < 10.2;
-    const ringCol = alert ? 'rgba(255, 92, 68, 0.34)' : 'rgba(199, 247, 134, 0.32)';
+    const ringCol = alert ? 'rgba(255, 77, 46, 0.36)' : 'rgba(232, 184, 75, 0.34)';
     ctx.strokeStyle = ringCol;
     ctx.lineWidth = 1.1 * d;
 
@@ -186,7 +186,7 @@ export class ShoggothIntro {
     ctx.arc(cx, cy, R, t * 0.25, t * 0.25 + Math.PI * 1.45);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(199, 247, 134, 0.16)';
+    ctx.strokeStyle = 'rgba(232, 184, 75, 0.16)';
     ctx.setLineDash([3 * d, 9 * d]);
     ctx.beginPath();
     ctx.arc(cx, cy, R * 1.16, -t * 0.18, -t * 0.18 + Math.PI * 1.8);
@@ -194,7 +194,7 @@ export class ShoggothIntro {
     ctx.setLineDash([]);
 
     // Corner targeting ticks on the reticle.
-    ctx.strokeStyle = alert ? 'rgba(255, 118, 90, 0.65)' : 'rgba(199, 247, 134, 0.55)';
+    ctx.strokeStyle = alert ? 'rgba(255, 106, 77, 0.7)' : 'rgba(232, 184, 75, 0.6)';
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI * 0.5 + Math.PI * 0.25 + Math.sin(t * 0.4) * 0.04;
       const r0 = R * 1.04, r1 = R * 1.11;
@@ -207,8 +207,8 @@ export class ShoggothIntro {
     // Mini gradient-descent loss oscilloscope (bottom-left) that fails to converge.
     const gw = Math.min(220 * d, W * 0.28), gh = 54 * d;
     const gx = 32 * d, gy = H - gh - 42 * d;
-    ctx.fillStyle = 'rgba(4, 10, 8, 0.58)';
-    ctx.strokeStyle = alert ? 'rgba(255, 92, 68, 0.4)' : 'rgba(199, 247, 134, 0.28)';
+    ctx.fillStyle = 'rgba(11, 11, 14, 0.68)';
+    ctx.strokeStyle = alert ? 'rgba(255, 77, 46, 0.45)' : 'rgba(232, 184, 75, 0.32)';
     ctx.lineWidth = 1 * d;
     ctx.fillRect(gx, gy, gw, gh);
     ctx.strokeRect(gx, gy, gw, gh);
@@ -230,11 +230,11 @@ export class ShoggothIntro {
       const py = gy + gh - Math.max(0.08, Math.min(0.94, yNorm)) * gh;
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
-    ctx.strokeStyle = alert ? '#ff644e' : '#c7f786';
+    ctx.strokeStyle = alert ? '#ff4d2e' : '#e8b84b';
     ctx.lineWidth = 1.5 * d;
     ctx.stroke();
 
-    ctx.fillStyle = alert ? 'rgba(255, 135, 115, 0.85)' : 'rgba(199, 247, 134, 0.72)';
+    ctx.fillStyle = alert ? 'rgba(255, 126, 98, 0.9)' : 'rgba(232, 184, 75, 0.8)';
     ctx.font = `${8.5 * d}px "JetBrains Mono", monospace`;
     ctx.fillText(alert ? 'LOSS_FN: DIVERGED (NaN)' : 'LOSS_FN: CONVERGING…', gx + 8 * d, gy + 13 * d);
 
@@ -276,7 +276,7 @@ export class ShoggothIntro {
     }
 
     const bar = this.el.querySelector('.intro-progress i');
-    if (bar) bar.style.transform = `scaleX(${Math.min(1, t / 13.4)})`;
+    if (bar) bar.style.transform = `scaleX(${Math.min(1, t / 13.9)})`;
 
     this.drawHud(t);
     this.frame = requestAnimationFrame(n => this.tick(n));

@@ -28,6 +28,7 @@ import { Palantir } from './Palantir.js';
 import { ShoggothIntro } from './ShoggothIntro.js';
 import { EasterEggs } from './EasterEggs.js';
 import { HypocrisyArcs } from './HypocrisyArcs.js';
+import { CommandPalette } from './CommandPalette.js';
 import { CITIES } from './data.js';
 import { CITY_INFO } from './intelligence.js';
 import { loadAurora, loadWind } from './LiveFeeds.js';
@@ -188,7 +189,19 @@ async function init() {
   let startCamPos = new THREE.Vector3();
 
   const life = new LivingEarth(scene, globe);
-  const hypocrisyArcs = new HypocrisyArcs(globe);
+  const focusArc = (item) => {
+    stopTour();
+    const arcBtn = document.querySelector('[data-layer="hypocrisy"]');
+    if (arcBtn) { arcBtn.classList.add('on'); arcBtn.setAttribute('aria-pressed', 'true'); }
+    rotationPaused = true;
+    const rotBtn = document.getElementById('rotation-toggle');
+    if (rotBtn) { rotBtn.innerHTML = '▶ <span>RESUME ORBIT</span>'; rotBtn.setAttribute('aria-pressed', 'true'); }
+    flyToLatLon(item.midLat, item.midLon, item.data.title, item.viewDist);
+    document.getElementById('ticker-msg').innerText = `PREACH ≠ PRACTICE // ${item.data.short}`;
+    hud.holdThoughts(26000);
+    hud.typeText(hud.shoggothText, `${item.data.title} — ${item.data.verdict}`, 14);
+  };
+  const hypocrisyArcs = new HypocrisyArcs(globe, { onSelect: focusArc });
   const neighbourhood = new EarthNeighbourhood(scene, globe, earthOrbits);
   const swarm = new SatelliteSwarm(scene, globe);
   const wind = new WindFlow(scene, renderer, globe);
@@ -273,19 +286,9 @@ async function init() {
     });
   });
 
-  // ═══ SHOGGOTH DOCK ACTIONS: NEXT RECEIPT ⚡ & ROAST THIS SPOT ◎ ═══
+  // ═══ SHOGGOTH DOCK ACTIONS: NEXT HYPOCRISY ⚡ & ROAST THIS SPOT ◎ ═══
   document.getElementById('next-arc')?.addEventListener('click', () => {
-    stopTour();
-    const item = hypocrisyArcs.nextArc();
-    const arcBtn = document.querySelector('[data-layer="hypocrisy"]');
-    if (arcBtn) { arcBtn.classList.add('on'); arcBtn.setAttribute('aria-pressed', 'true'); }
-    rotationPaused = true;
-    const rotBtn = document.getElementById('rotation-toggle');
-    if (rotBtn) { rotBtn.innerHTML = '▶ <span>RESUME ORBIT</span>'; rotBtn.setAttribute('aria-pressed', 'true'); }
-    flyToLatLon(item.midLat, item.midLon, item.data.title, item.viewDist);
-    document.getElementById('ticker-msg').innerText = `RECEIPT: ${item.data.from.n.toUpperCase()} ≠ ${item.data.to.n.toUpperCase()}`;
-    hud.holdThoughts(26000);
-    hud.typeText(hud.shoggothText, `${item.data.title} — ${item.data.verdict}`, 14);
+    focusArc(hypocrisyArcs.nextArc());
   });
 
   document.getElementById('roast-spot')?.addEventListener('click', () => {
@@ -595,7 +598,6 @@ async function init() {
     director.tickSunrise(delta);
     globe.update(delta, elapsed);
     life.update(delta, elapsed);
-    hypocrisyArcs.update(delta);
 
     earthOrbits.update(elapsed, delta);
     swarm.update(delta);
@@ -652,6 +654,7 @@ async function init() {
     }
 
     stars.update(camera);
+    hypocrisyArcs.update(delta, camera);
     director.updateLabels();
     liveDeck.update(camera);
     palantir.update(delta, elapsed);
@@ -769,6 +772,22 @@ async function init() {
   window.__earth.palantir = palantir; window.__earth.director = director;
   const eggs = new EasterEggs({ scene, camera, globe, hud, flyTo: flyToLatLon, palantir, liveDeck });
   window.__earth.eggs = eggs;
+  new CommandPalette({
+    palantir: () => { if (mode !== 'earth') returnEarth(); palantir.toggle(); },
+    toggleLive: (k) => { if (mode !== 'earth') returnEarth(); liveDeck.toggle(k); },
+    tour: () => { if (mode !== 'earth') returnEarth(); tourTimer ? stopTour() : startTour(); },
+    openSolar: () => openSolar(),
+    openSurface: (place) => openSurface(place),
+    home: () => { if (mode !== 'earth') returnEarth(); hypocrisyArcs.highlight(null); director.select('marble'); },
+    selectArc: (id) => {
+      if (mode !== 'earth') returnEarth();
+      const item = hypocrisyArcs.arcs.find(a => a.data.id === id);
+      if (item) { hypocrisyArcs.visible = true; hypocrisyArcs.highlight(id); focusArc(item); }
+    },
+    focusBody: (id) => { if (mode !== 'earth') returnEarth(); director.focusNeighbour(id); },
+    focusCraft: (id) => { if (mode !== 'earth') returnEarth(); director.focusCraft(id); },
+    focusVolcano: (i) => { if (mode !== 'earth') returnEarth(); director.focusVolcano(i); },
+  });
   initObservatory({ hud, globe, flyToLatLon, resetView: () => {
     hypocrisyArcs.highlight(null);
     director.select('marble');

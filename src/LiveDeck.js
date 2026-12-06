@@ -10,7 +10,7 @@ const QUIPS = {
   kuiper: 'A retailer’s satellite. You can now be upsold from low Earth orbit.',
   gnss: 'An atomic clock in orbit, corrected for general relativity, so you can locate the nearest drive-through to within three metres.',
   geo: 'Parked 35,786 km up, matching the planet’s spin exactly. The most disciplined thing your species has ever built.',
-  station: 'Primates in a pressurised can at 7.66 km/s, proving they can live anywhere except sustainably on the planet below.',
+  station: 'Seven humans in a tin can at 27,600 km/h — the only place Americans and Russians still share a kitchen without starting a war.',
   science: 'An instrument whose data you will cite in a report you will then ignore.',
   other: 'Classified as “other”. Much like your plans for deorbiting it.',
 };

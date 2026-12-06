@@ -48,7 +48,7 @@ export class SolarAtlas {
     this.showOverviewInfo();
   }
   buildUI(){
-    this.root.innerHTML=`<div class="solar-heading"><div class="eyebrow">THE SOLAR SYSTEM // SYSTEMIC ALIGNMENT FAILURE</div><h1 id="solar-title">Eight worlds.<br><em>Zero alternative biospheres.</em></h1><p id="solar-subtitle">A star, its consequences, and your species' catastrophic lack of an exit strategy.</p></div>
+    this.root.innerHTML=`<div class="solar-heading"><div class="eyebrow">THE SOLAR SYSTEM // NO PLAN B</div><h1 id="solar-title">Eight worlds.<br><em>Zero backup planets.</em></h1><p id="solar-subtitle">One star, eight worlds, and not a single spare biosphere.</p></div>
       <div class="solar-actions"><button id="solar-overview" class="selected">◎ SYSTEM</button><button id="solar-inner">INNER WORLDS</button><button id="solar-compare">◐ TRUE SIZE</button><button id="solar-notes" aria-expanded="false" aria-controls="planet-dossier">FIELD NOTES</button><button id="solar-return">⊕ EARTH ORBIT</button></div>
       <div class="solar-explore"><button id="solar-refocus">↺ RECENTER</button><button id="solar-zoom-in" aria-label="Zoom in">＋</button><button id="solar-zoom-out" aria-label="Zoom out">−</button><select id="solar-moons" aria-label="Explore natural moons" hidden></select><span>Drag to orbit · scroll or pinch to zoom</span></div><aside id="planet-dossier"></aside><div id="planet-labels"></div>
       <div class="solar-time"><button id="solar-pause" aria-label="Pause orbital simulation">${this.paused?'▶':'Ⅱ'}</button><label>ORBITAL TIME <select id="solar-speed"><option value="0.000011574074074">Real time</option><option value="0.005" selected>Gentle · 1 day / 200 sec</option><option value="0.05">Explore · 1 day / 20 sec</option><option value="1">Fast · 1 day / sec</option><option value="30">Timelapse · 30 days / sec</option></select></label><span id="solar-elapsed">T + 0 DAYS</span><button id="solar-reset-time">RESET</button></div>
@@ -197,7 +197,7 @@ export class SolarAtlas {
     this.setCompare(false,false);this.focused=null;this.controls.minDistance=5;
     this.travel(new THREE.Vector3(0,90,125).multiplyScalar(Math.max(1,1/this.camera.aspect)),new THREE.Vector3());
     this.root.querySelector('#solar-title').innerHTML='Eight worlds.<br><em>Zero alternative biospheres.</em>';
-    this.root.querySelector('#solar-subtitle').textContent='A star, its consequences, and your species\' catastrophic lack of an exit strategy.';
+    this.root.querySelector('#solar-subtitle').textContent='One star, eight worlds, and not a single spare biosphere.';
     this.root.querySelector('#solar-overview').classList.add('selected');this.root.querySelectorAll('[data-planet]').forEach(b=>b.classList.remove('selected'));this.showOverviewInfo();
   }
   setCompare(enabled,travel=true){

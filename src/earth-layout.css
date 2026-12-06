@@ -2,7 +2,7 @@
    step out of the way entirely. */
 @media(min-width:901px) {
  .earth-rail,.earth-stage { position:absolute;z-index:11;display:flex;flex-direction:column;pointer-events:none; }
- .earth-rail { top:86px;bottom:28px;gap:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#40614a transparent; }
+ .earth-rail { top:86px;bottom:28px;gap:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#524b3f transparent; }
  .earth-rail.left { left:28px;width:min(268px,21vw); }
  .earth-rail.right { right:26px;width:min(286px,22vw);gap:12px; }
  .earth-stage { left:50%;transform:translateX(-50%);align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 630px); }
@@ -27,16 +27,16 @@
  /* Compact layers grid inside right rail. */
  .earth-rail #layer-panel {
   display:grid!important;grid-template-columns:1fr 1fr;gap:5px;padding:10px 11px!important;
-  border-radius:5px;background:linear-gradient(140deg,#0b191be8,#060f11e5)!important;backdrop-filter:blur(16px);
+  border-radius:5px;background:linear-gradient(145deg,#121216eb,#0a0a0de8)!important;backdrop-filter:blur(16px);
  }
  .earth-rail #layer-panel .layer-heading { grid-column:1 / -1;margin-bottom:4px;font-size:8px; }
  .earth-rail #layer-panel .layer-btn { width:100%;justify-content:flex-start;padding:7px 8px;font-size:9px; }
  .earth-rail #layer-panel [data-layer="hypocrisy"] {
   grid-column:1 / -1;justify-content:center;font-weight:600;letter-spacing:.9px;
-  border-color:rgba(199,247,134,.45);color:#d6fba2;background:linear-gradient(90deg,rgba(199,247,134,.12),rgba(255,90,60,.12));
+  border-color:rgba(232,184,75,.48);color:#f7d983;background:linear-gradient(90deg,rgba(232,184,75,.14),rgba(255,77,46,.14));
  }
  .earth-rail #layer-panel [data-layer="hypocrisy"].on {
-  border-color:#c7f786;box-shadow:0 0 14px rgba(199,247,134,.18),inset 0 0 12px rgba(255,90,60,.12);
+  border-color:#e8b84b;box-shadow:0 0 16px rgba(232,184,75,.2),inset 0 0 12px rgba(255,77,46,.14);
  }
 
  .earth-rail .earth-scenes,.earth-rail .earth-lab { flex-shrink:0; }
@@ -47,8 +47,8 @@
 
  /* Compact left rail neighbourhood & celestial controls. */
  .earth-rail .earth-neighbours { display:flex;flex-wrap:wrap;gap:3px;padding:8px;justify-content:flex-start;overflow:visible; }
- .earth-rail .earth-neighbours>span { display:block;width:100%;font:8px var(--mono);letter-spacing:1px;color:#a6bbad;margin:0 0 5px 2px; }
- .earth-rail .earth-neighbours>span small { color:#6f857a;margin-left:6px; }
+ .earth-rail .earth-neighbours>span { display:block;width:100%;font:8px var(--mono);letter-spacing:1px;color:#b8b2a6;margin:0 0 5px 2px; }
+ .earth-rail .earth-neighbours>span small { color:#7c766c;margin-left:6px; }
  .earth-rail .earth-neighbours button { padding:5px 7px;min-height:28px;font-size:9px; }
  .earth-rail .celestial-controls { flex-wrap:wrap;gap:6px 10px;justify-content:flex-start; }
  .earth-rail .celestial-controls>span { display:none; }
@@ -59,43 +59,43 @@
  .earth-stage #earth-shot-caption strong { font-size:18px;margin:2px 0; }
  .earth-stage #earth-shot-caption small { display:none; }
 
- /* Hero bottom-centre Shoggoth Audit Dock — always visible, crisp, unmissable. */
+ /* Hero bottom-centre Shoggoth Audit Dock — compact, editorial, crisp. */
  body[data-view="earth"] .earth-stage #shoggoth-terminal {
-  display:flex!important;flex-direction:column;gap:8px;width:100%!important;max-height:none!important;overflow:visible!important;
-  padding:12px 16px!important;border-radius:6px;
-  background:linear-gradient(145deg,rgba(7,16,15,.9),rgba(4,9,10,.88))!important;
-  border:1px solid rgba(199,247,134,.32)!important;
-  box-shadow:0 12px 38px rgba(0,0,0,.55),0 0 24px rgba(199,247,134,.08);
+  display:flex!important;flex-direction:column;gap:6px;width:100%!important;max-height:none!important;overflow:visible!important;
+  padding:10px 14px!important;border-radius:6px;
+  background:linear-gradient(145deg,rgba(17,17,22,.92),rgba(10,10,13,.9))!important;
+  border:1px solid rgba(232,184,75,.34)!important;
+  box-shadow:0 14px 40px rgba(0,0,0,.62),0 0 24px rgba(232,184,75,.08);
   backdrop-filter:blur(18px);
  }
  body[data-view="earth"] .earth-stage #shoggoth-terminal .terminal-header {
   display:flex!important;justify-content:space-between;align-items:center;padding:0!important;border:0!important;
-  font:9px var(--mono);letter-spacing:1.6px;color:#c7f786;
+  font:9px var(--mono);letter-spacing:1.6px;color:#e8b84b;
  }
- .shoggoth-legend { display:inline-flex;align-items:center;gap:8px;font:8px var(--mono);color:#9bb3a5;letter-spacing:1.2px; }
+ .shoggoth-legend { display:inline-flex;align-items:center;gap:8px;font:8px var(--mono);color:#a49e92;letter-spacing:1.2px; }
  .shoggoth-legend i { display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:middle; }
- .shoggoth-legend .leg-s { background:#c7f786;box-shadow:0 0 6px #c7f786; }
- .shoggoth-legend .leg-r { background:#ff5a3c;box-shadow:0 0 6px #ff5a3c; }
+ .shoggoth-legend .leg-s { background:#f0c35a;box-shadow:0 0 6px #f0c35a; }
+ .shoggoth-legend .leg-r { background:#ff4d2e;box-shadow:0 0 6px #ff4d2e; }
  body[data-view="earth"] .earth-stage #shoggoth-creature { display:none!important; }
  body[data-view="earth"] .earth-stage #shoggoth-text {
-  padding:0!important;min-height:2.6em!important;
-  font:400 13.5px/1.48 'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#ecf8e3!important;
+  padding:0!important;min-height:2.2em!important;
+  font:400 13px/1.45 'Space Grotesk',sans-serif!important;letter-spacing:-.01em;color:#f4efe6!important;
  }
  body[data-view="earth"] .earth-stage #shoggoth-terminal .terminal-actions {
-  display:flex!important;flex-wrap:wrap;gap:7px;align-items:center;padding:4px 0 0!important;border:0!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 0 0!important;border:0!important;
  }
  body[data-view="earth"] .earth-stage #shoggoth-terminal .terminal-actions button {
-  font:9px var(--mono);letter-spacing:1.2px;padding:7px 11px;border-radius:3px;cursor:pointer;
-  color:#d2ecb9;border:1px solid rgba(199,247,134,.32);background:rgba(199,247,134,.07);transition:background .15s,border-color .15s;
+  font:9px var(--mono);letter-spacing:1px;padding:6px 10px;border-radius:3px;cursor:pointer;white-space:nowrap;text-align:center;
+  color:#efe2be;border:1px solid rgba(232,184,75,.34);background:rgba(232,184,75,.08);transition:background .15s,border-color .15s;
  }
  body[data-view="earth"] .earth-stage #shoggoth-terminal .terminal-actions button:hover {
-  background:rgba(199,247,134,.2);border-color:#c7f786;
+  background:rgba(232,184,75,.2);border-color:#e8b84b;
  }
  body[data-view="earth"] .earth-stage #shoggoth-terminal .terminal-actions button.arc-btn {
-  color:#ffd5cb;border-color:rgba(255,90,60,.45);background:rgba(255,90,60,.12);
+  color:#ffd5cb;border-color:rgba(255,77,46,.48);background:rgba(255,77,46,.14);
  }
  body[data-view="earth"] .earth-stage #shoggoth-terminal .terminal-actions button.arc-btn:hover {
-  background:rgba(255,90,60,.24);border-color:#ff5a3c;
+  background:rgba(255,77,46,.26);border-color:#ff4d2e;
  }
 
  /* Slim spectral bar right underneath the Shoggoth dock. */
@@ -125,4 +125,66 @@
 }
 @media(max-width:900px) {
  .earth-rail,.earth-stage { display:contents; }
+}
+
+/* Floating 3D-projected Hypocrisy Arc pills & pinned PREACH / PRACTICE callouts. */
+#arc-labels { position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden; }
+.arc-pill {
+ position:absolute;top:0;left:0;pointer-events:auto;cursor:pointer;
+ display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;
+ font:8px var(--mono);letter-spacing:.9px;white-space:nowrap;color:#f2eee6;
+ background:rgba(12,12,15,.82);border:1px solid rgba(232,184,75,.42);backdrop-filter:blur(8px);
+ box-shadow:0 4px 16px rgba(0,0,0,.55);transition:border-color .15s,background .15s;
+}
+.arc-pill i { width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#f0c35a,#ff4d2e);flex-shrink:0; }
+.arc-pill:hover { border-color:#ff4d2e;background:rgba(24,18,16,.95);color:#fff; }
+
+.arc-callout {
+ position:absolute;top:0;left:0;width:215px;padding:8px 10px;border-radius:5px;pointer-events:auto;
+ background:rgba(11,11,14,.92);backdrop-filter:blur(12px);box-shadow:0 8px 26px rgba(0,0,0,.65);
+}
+.arc-callout.stated { border:1px solid rgba(232,184,75,.55);border-left:3px solid #f0c35a; }
+.arc-callout.receipt { border:1px solid rgba(255,77,46,.55);border-left:3px solid #ff4d2e; }
+.arc-callout .ac-tag { display:block;font:7.5px var(--mono);letter-spacing:1.2px;margin-bottom:4px; }
+.arc-callout.stated .ac-tag { color:#f0c35a; }
+.arc-callout.receipt .ac-tag { color:#ff6a4d; }
+.arc-callout p { margin:0;font:11px/1.4 'Space Grotesk',sans-serif;color:#f2eee6; }
+.arc-callout .ac-close {
+ margin-top:6px;font:7.5px var(--mono);letter-spacing:1px;color:#948e84;
+ border:1px solid rgba(242,238,230,.18);padding:3px 6px;border-radius:3px;cursor:pointer;
+}
+.arc-callout .ac-close:hover { color:#f2eee6;border-color:#e8b84b; }
+
+/* Global Ctrl+K Command Palette */
+.scale-navigation .cmd-trigger {
+ border-left:1px solid rgba(242,238,230,.14);margin-left:2px;padding:10px 12px;color:#e8b84b;font:9px var(--mono);letter-spacing:1px;
+}
+.scale-navigation .cmd-trigger:hover { background:rgba(232,184,75,.14); }
+#cmd-palette { position:fixed;inset:0;z-index:260;display:flex;align-items:flex-start;justify-content:center;padding-top:14vh; }
+#cmd-palette[hidden] { display:none!important; }
+.cmd-backdrop { position:fixed;inset:0;background:rgba(4,4,6,.72);backdrop-filter:blur(8px); }
+.cmd-dialog {
+ position:relative;z-index:2;width:min(600px,92vw);border-radius:8px;overflow:hidden;
+ background:#111115;border:1px solid rgba(232,184,75,.42);box-shadow:0 24px 70px rgba(0,0,0,.85);
+}
+.cmd-input-row { display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(242,238,230,.12); }
+.cmd-icon { color:#e8b84b;font:14px var(--mono); }
+#cmd-input { flex:1;background:transparent;border:0;outline:none;color:#f5f0e6;font:14px 'Space Grotesk',sans-serif; }
+.cmd-input-row kbd { font:8px var(--mono);color:#948e84;border:1px solid rgba(242,238,230,.18);padding:3px 6px;border-radius:3px; }
+.cmd-list { max-height:360px;overflow:auto;padding:6px; }
+.cmd-item {
+ display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:4px;text-align:left;cursor:pointer;
+ color:#e8e3d9;transition:background .1s;
+}
+.cmd-item.active,.cmd-item:hover { background:rgba(232,184,75,.14); }
+.cmd-cat {
+ font:7.5px var(--mono);letter-spacing:1px;color:#e8b84b;min-width:78px;
+ padding:2px 6px;border-radius:3px;background:rgba(232,184,75,.1);text-align:center;
+}
+.cmd-item strong { font:500 13px 'Space Grotesk',sans-serif;color:#faf6ec; }
+.cmd-item small { margin-left:auto;font:8.5px var(--mono);color:#948e84; }
+.cmd-empty { padding:20px 14px;font:11px var(--mono);color:#948e84;text-align:center; }
+.cmd-foot {
+ display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid rgba(242,238,230,.08);
+ font:8px var(--mono);letter-spacing:1px;color:#7c766c;background:#0c0c0f;
 }

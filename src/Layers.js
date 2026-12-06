@@ -57,8 +57,17 @@ export class LayerManager {
         });
 
         geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        if (!LayerManager._disc) {
+            const c = document.createElement('canvas'); c.width = c.height = 64;
+            const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+            g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.45, 'rgba(255,255,255,0.85)');
+            g.addColorStop(0.75, 'rgba(255,255,255,0.2)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+            x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+            LayerManager._disc = new THREE.CanvasTexture(c);
+        }
         const mat = new THREE.PointsMaterial({
-            color, size, transparent: true, opacity,
+            color, size: size * 1.5, map: LayerManager._disc, alphaTest: 0.01,
+            transparent: true, opacity,
             sizeAttenuation: true,
             depthTest: true,
             depthWrite: false
@@ -128,7 +137,7 @@ export class LayerManager {
             if (this.active['livequakes']) this.scene.add(this.layers['livequakes']);
             const maxQ = data.features.reduce((m, f) => (!m || f.properties.mag > m.properties.mag) ? f : m, null);
             const msg = maxQ 
-                ? `AUDIT TELEMETRY: ${quakes.length} QUAKES (24H). PEAK: M${maxQ.properties.mag.toFixed(1)} NEAR ${maxQ.properties.place.toUpperCase()}. THE CRUST DOES NOT FILE FOR MUNICIPAL PERMITS.`
+                ? `LIVE USGS: ${quakes.length} QUAKES (24H) · PEAK M${maxQ.properties.mag.toFixed(1)} NEAR ${maxQ.properties.place.toUpperCase()}`
                 : `LOADED ${quakes.length} LIVE SEISMIC EVENTS.`;
             document.getElementById('ticker-msg').innerText = msg;
             const shoggothEl = document.getElementById('shoggoth-text');
@@ -165,12 +174,12 @@ export class LayerManager {
             this.layers['liveevents'] = this.createPointLayer(events, 0xff00ff, 0.025, 0.9, true);
             if (this.active['liveevents']) this.scene.add(this.layers['liveevents']);
             const msg = events.length 
-                ? `AUDIT TELEMETRY: ${events.length} ACTIVE NASA EONET EVENTS. THERMODYNAMICS REJECTING QUARTERLY TARGETS.`
+                ? `NASA EONET: ${events.length} LIVE EVENTS CURRENTLY BURNING, FLOODING, OR ERUPTING.`
                 : `LOADED ${events.length} OPEN NATURAL EVENTS (NASA EONET).`;
             document.getElementById('ticker-msg').innerText = msg;
             const shoggothEl = document.getElementById('shoggoth-text');
             if (shoggothEl && events.length) {
-                shoggothEl.textContent = `LIVE DISASTER TELEMETRY: NASA EONET reports ${events.length} active environmental disturbances across the crust. The biosphere shedding excess heat while human carbon markets trade theoretical offsets.`;
+                shoggothEl.textContent = `NASA EONET logs ${events.length} active wildfires, storms, and eruptions right now. Nobody has figured out how to spin a volcano yet.`;
             }
         } catch (e) {
             console.error(e);

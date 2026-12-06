@@ -111,7 +111,7 @@ void main(){
  float sel=abs(aIndex-uSelected)<.5?1.:0.;
  float size=uClassSize[c]*uPixel*(1.+sel*3.);
  gl_PointSize=show*clamp(size*(.9+.5/max(-mv.z,.3)),1.2,6.+sel*10.);
- vColor=mix(uClassColor[c],vec3(.4,1.,.6),uPalantir*.35)+sel*vec3(.6);
+ vColor=mix(uClassColor[c],vec3(1.,.72,.34),uPalantir*.35)+sel*vec3(.6);
  vAlpha=show*(.22+.78*lit)*(1.-step(.5,1.-show));
 }`;
 const fragmentShader = `
@@ -130,7 +130,7 @@ export class SatelliteSwarm {
       uClassSize: { value: CLASS_IDS.map(k => SAT_CLASSES[k].size) }, uSelected: { value: -1 },
     };
     // The selected craft's current orbit, drawn in the same Earth-fixed frame.
-    this.orbitLine = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(257 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xc7f786, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.orbitLine = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(257 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xe8b84b, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.orbitLine.frustumCulled = false; this.orbitLine.visible = false; this.group.add(this.orbitLine);
   }
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }

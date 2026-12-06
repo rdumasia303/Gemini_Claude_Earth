@@ -2,17 +2,17 @@
 @media(max-width:900px) {
  .mobile-deck { display:block; }
  body:not([data-view="earth"]) .mobile-deck[data-mode="earth"],body.cinema .mobile-deck { display:none; }
- .mobile-tabs { position:fixed;bottom:0;left:0;right:0;z-index:65;display:flex;padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;background:#071118f5;border-top:1px solid #b7d0c52b;pointer-events:auto; }
- .mobile-tabs button { flex:1;min-height:44px;font:12px var(--sans);color:#c4d4db;border-radius:6px; }
- .mobile-tabs button[aria-expanded="true"] { background:#bce59c1c;color:#d5f5af; }
- .mobile-scrim { position:fixed;inset:110px 0 60px;z-index:60;background:#02090b66;pointer-events:auto; }
- .mobile-sheet { position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));max-height:calc(100dvh - 190px);z-index:64;background:#09171dfc;border:1px solid #a7c8b93d;border-radius:14px;box-shadow:0 -8px 40px #0008;pointer-events:auto;overflow:hidden; }
- .mobile-sheet>header { display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #b8d2c426; }
- .mobile-sheet>header strong { font:16px var(--sans);color:#e1eddd; }
+ .mobile-tabs { position:fixed;bottom:0;left:0;right:0;z-index:65;display:flex;padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;background:#0e0e12f5;border-top:1px solid #d8d2c42b;pointer-events:auto; }
+ .mobile-tabs button { flex:1;min-height:44px;font:12px var(--sans);color:#d6d2c9;border-radius:6px; }
+ .mobile-tabs button[aria-expanded="true"] { background:#e8b84b1c;color:#f5d887; }
+ .mobile-scrim { position:fixed;inset:110px 0 60px;z-index:60;background:#05050766;pointer-events:auto; }
+ .mobile-sheet { position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));max-height:calc(100dvh - 190px);z-index:64;background:#111116fc;border:1px solid #ccc5b63d;border-radius:14px;box-shadow:0 -8px 40px #0008;pointer-events:auto;overflow:hidden; }
+ .mobile-sheet>header { display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #dad3c426; }
+ .mobile-sheet>header strong { font:16px var(--sans);color:#ede8de; }
  .mobile-sheet>header button { min-width:44px;min-height:44px;font-size:25px;color:#d7e6e2; }
  .mobile-sheet-scroll { max-height:calc(100dvh - 288px);overflow:auto;overscroll-behavior:contain;padding:16px; }
  .mobile-deck [hidden] { display:none!important; }
- .mobile-deck button:focus-visible,.mobile-deck select:focus-visible,.mobile-deck input:focus-visible { outline:2px solid #c7f786;outline-offset:2px; }
+ .mobile-deck button:focus-visible,.mobile-deck select:focus-visible,.mobile-deck input:focus-visible { outline:2px solid #e8b84b;outline-offset:2px; }
  .mobile-pane>*,body[data-view="earth"] .mobile-pane>.earth-neighbours,body[data-view="earth"] .mobile-pane>.celestial-controls,body[data-view="earth"] .mobile-pane>#earth-shot-caption,
  #solar-view .mobile-pane>.solar-footer,#solar-view .mobile-pane>.solar-actions,#solar-view .mobile-pane>.solar-time,#solar-view .mobile-pane>.solar-explore,#solar-view .mobile-pane>#planet-dossier,
  #surface-view .mobile-pane>.city-search-wrap,#surface-view .mobile-pane>.surface-footer,#surface-view .mobile-pane>.city-mode-controls,#surface-view .mobile-pane>.city-intel {
@@ -24,11 +24,11 @@
  #star-labels { display:none!important; }
  .mobile-tabs { gap:6px; }
  .mobile-tabs button { padding:0 4px; }
- .mobile-shoggoth { position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:59;padding:12px 14px;text-align:left;font:12px/1.55 var(--sans);color:#cfe0c8;background:#08161be6;border:1px solid #b7d0c524;border-left:2px solid #c7f78680;border-radius:8px;pointer-events:auto;max-height:min(52dvh,420px);overflow:auto;overscroll-behavior:contain; }
+ .mobile-shoggoth { position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:59;padding:12px 14px;text-align:left;font:12px/1.55 var(--sans);color:#e5dfd2;background:#111116e6;border:1px solid #d8d2c424;border-left:2px solid #e8b84b80;border-radius:8px;pointer-events:auto;max-height:min(52dvh,420px);overflow:auto;overscroll-behavior:contain; }
  .mobile-deck.sheet-open .mobile-shoggoth,body.cinema .mobile-shoggoth { display:none; }
  .mobile-shoggoth .shoggoth-cursor { display:none; }
  @media(max-height:700px) { .mobile-shoggoth { font-size:11px;line-height:1.5; } }
- .mobile-desktop-note { margin:0;padding:9px 16px;background:#09171d;border-top:1px solid #b8d2c426;font:9px/1.5 var(--mono);letter-spacing:.6px;color:#8fa8a2;text-align:center; }
+ .mobile-desktop-note { margin:0;padding:9px 16px;background:#111116;border-top:1px solid #dad3c426;font:9px/1.5 var(--mono);letter-spacing:.6px;color:#9c968a;text-align:center; }
  .mobile-pane p { font-size:13px!important;line-height:1.65!important; }
  body[data-view="earth"] .mobile-pane #earth-mobile-tools { display:block!important;position:static!important;width:100%!important;padding:0!important;border:0!important;overflow:visible!important;max-height:none!important; }
  body[data-view="earth"] #earth-tools-toggle { display:none!important; }
@@ -38,7 +38,7 @@
  .mobile-pane .view-tools { display:flex;justify-content:center; }
  .mobile-pane .hud-ticker { display:block!important;background:none!important;padding:0!important; }
  .mobile-pane .hud-ticker .tag { display:none; }
- .mobile-pane .hud-ticker .msg { display:block;max-height:none;overflow:visible;font-size:11px!important;line-height:1.7!important;color:#c2d3c6;margin-bottom:12px; }
+ .mobile-pane .hud-ticker .msg { display:block;max-height:none;overflow:visible;font-size:11px!important;line-height:1.7!important;color:#d6d0c4;margin-bottom:12px; }
  .mobile-pane #earth-shot-caption { display:block!important;text-align:left; }
  .mobile-pane #earth-shot-caption small { font-size:11px;line-height:1.6; }
  .mobile-pane .neighbour-actions { justify-content:flex-start; }
@@ -60,7 +60,7 @@
  #surface-view .mobile-pane .intel-tabs button { flex:1;padding:8px; }
  .mobile-pane .surface-help>span { display:none; }
  .mobile-pane .surface-help button { display:block; }
- .mobile-context { position:fixed;top:120px;left:16px;right:16px;font:20px var(--sans);color:#e3ebdf;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px #000; }
+ .mobile-context { position:fixed;top:120px;left:16px;right:16px;font:20px var(--sans);color:#ede8de;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px #000; }
  body[data-view="earth"] .planet-heading,body[data-view="earth"] .hud-controls,body[data-view="earth"] .hud-coords,body[data-view="earth"] .hud-iss,body[data-view="earth"] .hud-stats { display:none!important; }
  #solar-view .solar-heading,#surface-view .surface-heading { top:120px;left:16px;right:16px;max-width:none; }
  #solar-view .solar-heading h1,#surface-view .surface-heading h1 { font-size:21px;line-height:1.15;margin:0;max-width:100%; }
