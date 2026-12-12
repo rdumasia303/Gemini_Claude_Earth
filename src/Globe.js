@@ -18,7 +18,7 @@ export async function createGlobe(scene) {
   [day,night,sky,sunTexture].filter(Boolean).forEach(t=>t.colorSpace=THREE.SRGBColorSpace);
   // Normal/height/cloud textures are data, intentionally kept in linear space.
   const sunDir=geoVector(18,-32).normalize();
-  const uniforms={uDay:{value:day},uNight:{value:night},uCloud:{value:cloud},uHeightMap:{value:height},uNormalMap:{value:normal},uSunDir:{value:sunDir.clone()},uCloudOff:{value:0},uTime:{value:0},uViewMode:{value:0},uDisplaceScale:{value:.045},uRelief:{value:2.1},uSaturation:{value:1.10},uCloudShadows:{value:1},uCloudDensity:{value:.9},uAuroraPower:{value:1.6},uCityLights:{value:1},uPalantir:{value:0}};
+  const uniforms={uDay:{value:day},uNight:{value:night},uCloud:{value:cloud},uHeightMap:{value:height},uNormalMap:{value:normal},uSunDir:{value:sunDir.clone()},uCloudOff:{value:0},uTime:{value:0},uViewMode:{value:0},uDisplaceScale:{value:.045},uRelief:{value:2.1},uSaturation:{value:1.27},uCloudShadows:{value:1},uCloudDensity:{value:.9},uAuroraPower:{value:1.6},uCityLights:{value:1},uPalantir:{value:0}};
   const earth=new THREE.Mesh(new THREE.SphereGeometry(1,LITE_GRAPHICS?320:768,LITE_GRAPHICS?160:384),logMaterial({vertexShader:terrainVertex,fragmentShader:terrainFragment,uniforms}));
   // Use a light picking mesh; full terrain tessellation is only needed by the GPU.
   const pickMesh=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),earth.material);
@@ -44,7 +44,7 @@ export async function createGlobe(scene) {
   const sunMesh=createSolarStar(scene,sunTexture,uniforms.uTime,695700/6371);sunMesh.position.copy(sunDir).multiplyScalar(149597870.7/6371);
   const light=new THREE.DirectionalLight(0xfff5e8,3.4);light.position.copy(sunDir).multiplyScalar(5);light.castShadow=true;light.shadow.mapSize.set(LITE_GRAPHICS?1024:2048,LITE_GRAPHICS?1024:2048);Object.assign(light.shadow.camera,{left:-2.2,right:2.2,top:2.2,bottom:-2.2,near:.2,far:10});light.shadow.bias=-.00015;light.shadow.normalBias=.0015;scene.add(light);
   const sunLight=new THREE.PointLight(0xfff5e8,3.4,0,0);sunLight.position.copy(sunMesh.position);scene.add(sunLight);
-  let milkyWay=null;if(sky){shareTexture('milkyway_8k.jpg',sky);milkyWay=new THREE.Mesh(new THREE.SphereGeometry(1e7,64,48),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,color:0x53627a,depthWrite:false,toneMapped:false}));milkyWay.rotation.set(.5,0,.6);milkyWay.renderOrder=-1;scene.add(milkyWay);}
+  let milkyWay=null;if(sky){shareTexture('milkyway_8k.jpg',sky);milkyWay=new THREE.Mesh(new THREE.SphereGeometry(1e7,64,48),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,color:0x92acda,depthWrite:false,toneMapped:false}));milkyWay.rotation.set(.5,0,.6);milkyWay.renderOrder=-1;scene.add(milkyWay);}
   const sampleCanvas=document.createElement('canvas');sampleCanvas.width=height.image.width;sampleCanvas.height=height.image.height;const context=sampleCanvas.getContext('2d',{willReadFrequently:true});context.drawImage(height.image,0,0);const pixels=context.getImageData(0,0,sampleCanvas.width,sampleCanvas.height).data;
   const api={earth,clouds,atmosphere,aurora,uniforms,sunDir,sunMesh,sunTexture,milkyWay,light,sunLight,lightingMode:'cinematic',
     elevation(lat,lon){const x=Math.min(sampleCanvas.width-1,Math.max(0,Math.floor(((lon+180)%360+360)%360/360*sampleCanvas.width))),y=Math.min(sampleCanvas.height-1,Math.max(0,Math.floor((90-lat)/180*sampleCanvas.height)));return pixels[(y*sampleCanvas.width+x)*4]/255;},

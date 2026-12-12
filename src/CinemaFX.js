@@ -39,7 +39,7 @@ void main(){
 }`,
 };
 const filmShader = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: .045 }, uVignette: { value: .38 }, uAberration: { value: .0016 }, uPalantir: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: .022 }, uVignette: { value: .38 }, uAberration: { value: .00019 }, uPalantir: { value: 0 } },
   vertexShader: flareShader.vertexShader,
   fragmentShader: `
 uniform sampler2D tDiffuse;uniform float uTime,uGrain,uVignette,uAberration,uPalantir;varying vec2 vUv;

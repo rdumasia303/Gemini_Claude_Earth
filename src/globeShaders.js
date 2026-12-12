@@ -45,6 +45,10 @@ void atmIntegrate(vec3 ro,vec3 rd,float tMax,vec3 L,int n,int ns,out vec3 inscat
 }`;
 const Q = LITE_GRAPHICS ? { sky: [10, 4], ground: [6, 3], cloud: [3, 2] } : { sky: [20, 8], ground: [10, 5], cloud: [5, 3] };
 
+// The lightweight night map contains a blue daytime relief layer. Isolate the
+// lights in red and normalise them to the exposure of the high-res map.
+const lightMask = LITE_GRAPHICS ? 'clamp((nightTex.r-.009)*7.,0.,1.)' : 'dot(nightTex,vec3(.3,.55,.15))';
+
 const noise3 = `
 float hash13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -113,15 +117,17 @@ void main(){
  color+=vec3(.05,.13,.30)*Fv*water*twilight*.8;
  // City lights switch on through civil twilight; sodium orange in the suburbs,
  // white-hot cores that feed the bloom. Clouds diffuse them rather than hide them.
- vec3 nightTex=texture2D(uNight,vUv).rgb;float li=dot(nightTex,vec3(.3,.55,.15));
+ vec3 nightTex=texture2D(uNight,vUv).rgb;float li=${lightMask};
  vec3 cityColor=mix(vec3(1.,.42,.1),vec3(1.,.82,.55),smoothstep(.25,.85,li));
- float lightsOn=1.-smoothstep(-.12,.06,geo);
- vec3 city=cityColor*pow(li,1.35)*5.2*uCityLights*lightsOn*(1.-smoothstep(.25,.9,shade)*.55);
- color+=city+albedo*vec3(.006,.011,.022)*(1.-twilight);
+ float lightsOn=1.-smoothstep(-.17,.095,geo);
+ vec3 city=cityColor*pow(li,1.1)*8.8*uCityLights*lightsOn*(1.-smoothstep(.25,.9,shade)*.55);
+ color+=city+albedo*vec3(.005,.014,.033)*(1.-twilight);
+ // Cool light reflected from the sky preserves detail across the terminator.
+ color+=vec3(.001,.004,.013)*(1.-twilight);
  // Aerial perspective: the air column between the camera and the ground.
  vec3 rd=normalize(vWorldPos-cameraPosition);vec3 ins,tr;
  atmIntegrate(cameraPosition,rd,dist,L,${Q.ground[0]},${Q.ground[1]},ins,tr);
- color=color*tr+ins*SUN_E*.38;
+ color=color*tr+ins*SUN_E*vec3(.14,.24,.34);
  if(uViewMode>.5&&uViewMode<1.5)color=city*1.4+albedo*vec3(.01,.02,.04)+ins*SUN_E*.15;
  if(uViewMode>1.5){
   vec3 relief=mix(vec3(.035,.12,.105),vec3(.83,.86,.52),smoothstep(.008,.45,vElevation));
@@ -175,20 +181,20 @@ void main(){
  vec3 radial=normalize(vNormal),N=normalize(radial-T*dx*1.8-B*dy*1.8);
  vec3 L=normalize(uSunDir),V=normalize(cameraPosition-vWorldPos);
  float density=smoothstep(.18+uCloudLayer*.45,.65+uCloudLayer*.32,c);
- float alpha=density*uCloudDensity*.38*(uViewMode<.5?1.:.1)*(1.-uPalantir*.85);
+ float alpha=density*uCloudDensity*${LITE_GRAPHICS ? .59 : .38}*(uViewMode<.5?1.:.1)*(1.-uPalantir*.85);
  if(alpha<.003)discard;
  vec3 sun=atmSunlight(vWorldPos,L,${Q.cloud[1]});
  float selfShadow=mix(.55,1.,uCloudLayer)*(.35+.65*max(dot(N,L),0.));
  // Silver lining: strong forward scattering when looking towards the sun.
  float forward=pow(max(dot(-V,L),0.),8.);
- vec3 color=sun*(1.5*selfShadow+forward*1.4);
+ vec3 color=sun*(2.2*selfShadow+forward*1.4);
  float twilight=smoothstep(-.2,.15,dot(radial,L));
  color+=vec3(.035,.06,.11)*twilight;
  // Night: faint starlight plus the orange underglow of cities beneath the deck.
- vec3 glow=texture2D(uNight,vUv,5.).rgb;float lightsOn=1.-smoothstep(-.12,.06,dot(radial,L));
- color+=vec3(1.,.5,.2)*dot(glow,vec3(.33))*2.2*lightsOn*uCityLights+vec3(.006,.009,.016);
+ vec3 nightTex=texture2D(uNight,vUv,5.).rgb;float lightsOn=1.-smoothstep(-.12,.06,dot(radial,L));
+ color+=vec3(1.,.5,.2)*${lightMask}*2.2*lightsOn*uCityLights+vec3(.006,.009,.016);
  vec3 rd=-V;vec3 ins,tr;atmIntegrate(cameraPosition,rd,length(cameraPosition-vWorldPos),L,${Q.cloud[0]},${Q.cloud[1]},ins,tr);
- color=color*tr+ins*SUN_E*.38;
+ color=color*tr+ins*SUN_E*vec3(.14,.24,.34);
  gl_FragColor=vec4(color,alpha);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -206,12 +212,15 @@ void main(){
  float tMax=hitsGround?max(ground.x,0.):1e5;
  if(hitsGround&&length(cameraPosition)>ATM_TOP)discard;
  vec3 ins,tr;atmIntegrate(cameraPosition,rd,tMax,L,${Q.sky[0]},${Q.sky[1]},ins,tr);
- vec3 color=ins*SUN_E*1.5;
+ vec3 color=ins*SUN_E*vec3(.45,1.04,2.15);
+ float tangent=length(cross(cameraPosition,rd));
+ float limb=exp(-max(0.,tangent-1.)*48.);
+ color+=vec3(.025,.16,.68)*limb*(.13+.87*smoothstep(-.25,.3,dot(normalize(vWorldPos),L)));
  float a=1.-dot(tr,vec3(.3333));
  // Airglow: a thin 557.7 nm oxygen layer, only visible edge-on above the night side.
  {vec2 s=atmSphere(cameraPosition,rd,ATM_TOP);float t0=max(s.x,0.),t1=min(s.y,tMax),ds=(t1-t0)/24.;float g=0.;
-  for(int i=0;i<24;i++){vec3 p=cameraPosition+rd*(t0+(float(i)+.5)*ds);float h=length(p)-1.;float dark=1.-smoothstep(-.25,.05,dot(normalize(p),L));g+=exp(-pow((h-.05)/.0018,2.))*dark*ds;}
-  color+=vec3(.3,1.,.3)*g*.28+vec3(1.,.4,.1)*g*.04;}
+  for(int i=0;i<24;i++){vec3 p=cameraPosition+rd*(t0+(float(i)+.5)*ds);float h=length(p)-1.;float dark=1.-smoothstep(-.25,.05,dot(normalize(p),L));g+=exp(-pow(abs(h-.05)/.004,2.))*dark*ds;}
+  color+=vec3(.1,.55,.72)*g*.16+vec3(1.,.4,.1)*g*.04;}
  if(uPalantir>0.){
   vec2 s=atmSphere(cameraPosition,rd,ATM_TOP);float path=max(0.,s.y-max(s.x,0.));
   vec3 halo=vec3(1.,.52,.18)*pow(path/.55,3.)*.18;

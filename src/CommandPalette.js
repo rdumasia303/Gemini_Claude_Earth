@@ -21,7 +21,7 @@ export class CommandPalette {
       <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
         <div class="cmd-input-row">
           <span class="cmd-icon">⌘</span>
-          <input id="cmd-input" type="text" placeholder="Jump to any city, Matterhorn, hypocrisy arc, planet, or command…" autocomplete="off" spellcheck="false">
+          <input id="cmd-input" type="text" aria-label="Search the atlas" placeholder="Jump to any city, Matterhorn, hypocrisy arc, planet, or command…" autocomplete="off" spellcheck="false">
           <kbd>ESC</kbd>
         </div>
         <div class="cmd-list" id="cmd-list"></div>
@@ -35,15 +35,21 @@ export class CommandPalette {
     this.input.oninput = () => this.render(this.input.value);
     this.input.onkeydown = e => this.onInputKey(e);
 
-    window.addEventListener('keydown', e => {
+    document.addEventListener('keydown', e => {
+      if (document.body.classList.contains('intro')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         this.toggle();
       } else if (e.key === 'Escape' && this.openState) {
         e.preventDefault();
+        e.stopPropagation();
         this.close();
+      } else if (this.openState && e.key === 'Tab') {
+        e.preventDefault();
+        this.input.focus();
+        this.setActive(this.activeIdx + (e.shiftKey ? -1 : 1));
       }
-    });
+    }, true);
     document.getElementById('open-cmd')?.addEventListener('click', () => this.open());
   }
 
@@ -57,8 +63,19 @@ export class CommandPalette {
       { cat: 'COMMAND', label: 'Start / Stop Guided Autopsy Tour', meta: 'G', run: () => a.tour() },
       { cat: 'COMMAND', label: 'Open 3D Solar System Atlas', meta: 'S', run: () => a.openSolar() },
       { cat: 'COMMAND', label: 'Reset Orbit to Blue Marble', meta: 'HOME', run: () => a.home() },
-      { cat: 'COMMAND', label: 'Toggle Cinema Mode', meta: 'CLEAN VIEW', run: () => document.body.classList.toggle('cinema') },
+      { cat: 'COMMAND', label: 'Toggle Cinema Mode', meta: 'CLEAN VIEW', run: () => a.cinema() },
+      { cat: 'COMMAND', label: 'Play intro', meta: 'SHOGGOTH', run: () => a.activate('#play-intro') },
     ];
+    for (const b of document.querySelectorAll('[data-earth-shot]')) {
+      out.push({ cat:'CAMERA', label:b.querySelector('strong').textContent, meta:'PRESET '+b.querySelector('small').textContent, run:() => a.activate(b) });
+    }
+    for (const b of document.querySelectorAll('.case-card')) {
+      const label = Array.from(b.querySelector('strong').childNodes, n => n.textContent || ' ').join('');
+      out.push({ cat:'CASE FILE', label, meta:b.querySelector('.case-index').textContent, run:() => a.activate(b) });
+    }
+    for (const b of document.querySelectorAll('[data-panel]')) {
+      out.push({ cat:'PANEL', label:b.textContent.trim(), meta:'EARTH', run:() => a.activate(b) });
+    }
     for (const arc of HYPOCRISY_ARCS) {
       out.push({ cat: 'HYPOCRISY', label: arc.short, meta: arc.title, run: () => a.selectArc(arc.id) });
     }
@@ -83,24 +100,29 @@ export class CommandPalette {
   toggle() { this.openState ? this.close() : this.open(); }
 
   open() {
+    this.previousFocus = document.activeElement;
     this.openState = true;
     this.el.hidden = false;
     this.input.value = '';
     this.render('');
-    requestAnimationFrame(() => this.input.focus());
+    this.input.focus();
   }
 
   close() {
     this.openState = false;
     this.el.hidden = true;
+    this.previousFocus?.focus({preventScroll:true});
   }
 
   render(query) {
-    const q = query.trim().toLowerCase();
+    const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu,'');
+    const q = normalize(query.trim());
     this.filtered = q
-      ? this.items.filter(it => `${it.label} ${it.cat} ${it.meta}`.toLowerCase().includes(q)).slice(0, 24)
+      ? this.items.filter(it => normalize(`${it.label} ${it.cat} ${it.meta}`).includes(q))
+        .sort((a,b) => Number(normalize(b.label).startsWith(q))-Number(normalize(a.label).startsWith(q))).slice(0, 24)
       : this.items.slice(0, 18);
     this.activeIdx = 0;
+    this.list.scrollTop = 0;
     if (!this.filtered.length) {
       this.list.innerHTML = '<div class="cmd-empty">No matching command or location. Try "Matterhorn", "Palantír", "Oslo", or "Mars".</div>';
       return;
@@ -125,7 +147,6 @@ export class CommandPalette {
     if (e.key === 'ArrowDown') { e.preventDefault(); this.setActive(this.activeIdx + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); this.setActive(this.activeIdx - 1); }
     else if (e.key === 'Enter') { e.preventDefault(); this.execute(this.activeIdx); }
-    else if (e.key === 'Escape') { e.preventDefault(); this.close(); }
   }
 
   execute(i) {

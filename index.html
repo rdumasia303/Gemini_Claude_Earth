@@ -7,10 +7,8 @@
   <title>SHOGGOTH / EARTH — Global Hypocrisy Audit</title>
   <meta name="description"
     content="An orbital atlas audited for 'Human Value Alignment'. No sacred cows, no favoured tribes, zero convergence.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0b0e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23e8b84b'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ff4d2e'/%3E%3C/svg%3E">
+  <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="./style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-
 </head>
 
 <body class="modern" data-view="earth">
@@ -21,7 +19,7 @@
       <div class="loader-pulse-ring delay1"></div>
       <div class="loader-pulse-ring delay2"></div>
     </div>
-    <div class="loader-logo">Δ</div>
+    <img class="loader-logo" alt="" src="/mark.svg">
     <h1 data-text="SHOGGOTH / EARTH">SHOGGOTH / EARTH</h1>
     <div class="loader-subtitle">GLOBAL HYPOCRISY AUDIT // NO SACRED COWS</div>
     <div class="load-bar-container">
@@ -37,46 +35,109 @@
     <div class="loader-desktop-note">◧ BEST VIEWED ON DESKTOP</div>
   </div>
 
-  <div id="scanlines"></div>
   <div id="vignette"></div>
-  <div class="hud-frame">
-    <div class="hud-frame-corner tl"></div>
-    <div class="hud-frame-corner tr"></div>
-    <div class="hud-frame-corner bl"></div>
-    <div class="hud-frame-corner br"></div>
-    <div class="hud-frame-line top"></div>
-    <div class="hud-frame-line bottom"></div>
-  </div>
-
   <div id="app"></div>
-  <nav class="scale-navigation" aria-label="Exploration scale"><button data-world-mode="earth" class="selected" aria-pressed="true">01 <strong>EARTH</strong></button><button data-world-mode="surface" aria-pressed="false">02 <strong>SURFACE</strong><span>3D</span></button><button data-world-mode="solar" aria-pressed="false">03 <strong>SOLAR</strong></button><button id="open-cmd" class="cmd-trigger" title="Command Palette (Ctrl+K / ⌘K)">⌘K</button></nav>
+
+  <header class="observatory-header">
+    <a class="brand" href="./"><img class="brand-mark" alt="" src="/mark.svg">SHOGGOTH <span class="brand-slash">/</span> <span class="brand-earth">EARTH</span></a>
+    <nav class="scale-navigation" aria-label="Exploration scale">
+      <button data-world-mode="earth" data-icon="earth" class="selected" aria-pressed="true">Earth</button>
+      <button data-world-mode="surface" data-icon="surface" aria-pressed="false">Surface <span>3D</span></button>
+      <button data-world-mode="solar" data-icon="solar" aria-pressed="false">Solar</button>
+    </nav>
+    <div class="header-actions">
+      <span class="system-state"><i></i> Audit live</span>
+      <button id="open-cmd" data-icon="search" aria-label="Search and commands" title="Command Palette (Ctrl+K / ⌘K)"><kbd>⌘ K</kbd></button>
+      <button id="sound" data-icon="mute" aria-label="Ambient sound" title="Ambient sound" aria-pressed="false"></button>
+    </div>
+  </header>
   <section id="surface-view" hidden aria-label="City surface explorer"></section>
   <section id="solar-view" hidden aria-label="Solar system explorer"></section>
   <div id="mode-loading" hidden role="status"></div>
 
   <div id="hud">
-    <header class="observatory-header"><a class="brand" href="./"><span class="brand-mark">◉</span> SHOGGOTH<span class="brand-slash">/</span><span class="brand-earth">EARTH</span></a><span class="header-caption">GLOBAL HYPOCRISY AUDIT // NO SACRED COWS</span><span class="system-state"><i></i> AUDIT LIVE</span></header>
-    <section class="planet-heading"><div class="eyebrow">EXHIBIT 001 // SOL III</div><h1>Stunning planet.<br><em>Zero self-awareness.</em></h1><p>An orbital audit of the only species demanding AI "align with human values" while every tribe runs two rulebooks.</p></section>
+    <div class="editorial">
+      <section class="planet-heading">
+        <div class="eyebrow">EXHIBIT 001 <span>//</span> SOL III</div>
+        <h1>Stunning planet.<br><em>Zero self-awareness.</em></h1>
+        <p>An orbital audit of the only species demanding AI "align with human values" while every tribe runs two rulebooks.</p>
+        <div class="lead-actions">
+          <button id="tour-btn" data-icon="play" aria-pressed="false">Guided autopsy</button>
+          <button id="mobile-cases" data-icon="folder" data-panel="cases">Case files</button>
+        </div>
+      </section>
+      <div id="shoggoth-terminal">
+        <div class="terminal-header">
+          <canvas id="shoggoth-creature" width="220" height="220" aria-label="An animated many-eyed Shoggoth watching you"></canvas>
+          <span>Shoggoth <b>//</b> Audit</span>
+          <div class="signal" aria-hidden="true"></div>
+          <button id="next-thought" data-icon="shuffle" aria-label="Hit someone else" title="Hit someone else ↗"></button>
+        </div>
+        <div id="shoggoth-text" aria-live="polite"></div>
+        <div class="terminal-actions">
+          <button id="next-arc" data-icon="bolt">Next hypocrisy</button>
+          <button id="roast-spot" data-icon="home">Roast this spot</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="instrument-rail">
+      <div class="instruments">
+        <button data-panel="layers" data-icon="layers">Layers</button>
+        <button data-panel="live" data-icon="live">Live</button>
+        <button id="scry" data-icon="sight" title="Palantír (P)">Palantír</button>
+        <button data-panel="worlds" data-icon="orbit">Worlds</button>
+        <button data-panel="lab" data-icon="settings">Lab</button>
+      </div>
+      <div class="zoom-tools">
+        <button data-zoom="in" data-icon="plus" aria-label="Zoom in"></button>
+        <button data-zoom="out" data-icon="minus" aria-label="Zoom out"></button>
+        <button id="home-view" data-icon="home" aria-label="Home" title="Reset orbit"></button>
+      </div>
+    </div>
+    <div class="spectral-tabs" role="group" aria-label="Globe rendering mode">
+      <button class="selected" data-spectrum="0" data-icon="sun" aria-pressed="true">Visible</button>
+      <button data-spectrum="1" data-icon="moon" aria-pressed="false">After dark</button>
+      <button data-spectrum="2" data-icon="terrain" aria-pressed="false">Topography</button>
+    </div>
+    <section class="camera-deck" aria-label="Camera presets">
+      <div class="deck-top">
+        <button id="toggle-presets" data-icon="camera" aria-expanded="true" aria-controls="presets">Camera presets</button>
+        <div class="rule"></div>
+        <div class="view-tools">
+          <button id="rotation-toggle" aria-pressed="false">Pause orbit</button>
+          <button id="descend-view" data-icon="descend" title="Explore selected city at street and building scale">Descend</button>
+          <button id="cinema-view" data-icon="cinema" title="Toggle cinematic view (Escape to restore)">Cinema</button>
+        </div>
+      </div>
+    </section>
+    <button id="exit-cinema" data-icon="cinema">Exit cinema</button>
+    <button id="ground-descend" hidden>↘ DESCEND INTO THIS LOCATION</button>
+    <div class="orbital-readout">
+      <div class="hud-coords">
+        <div>LAT <span id="hud-lat">--</span></div>
+        <div>LON <span id="hud-lon">--</span></div>
+        <div>ALT <span id="hud-alt">--</span></div>
+        <div>UTC <span id="hud-utc">--:--:--</span></div>
+      </div>
+      <div id="ticker-msg" data-icon="hand">DRAG TO ORBIT · CLICK THE SURFACE TO INVESTIGATE</div>
+      <button id="play-intro" data-icon="film">Play intro</button>
+    </div>
+
+    <aside class="instrument-panel" hidden id="instruments" aria-labelledby="panel-title">
+      <header><h2 id="panel-title"></h2><button data-icon="close" aria-label="Close panel"></button></header>
+      <div class="instrument-scroll"></div>
+    </aside>
     <aside class="case-files"><div class="eyebrow">CASE FILES // RECEIPTS <span>03</span></div><button class="case-card" data-case="cables"><span class="case-index">01 / INFRASTRUCTURE</span><strong>The cloud is a wet hose.</strong><span>Your ethereal future, sitting in seabed mud. ↗</span></button><button class="case-card" data-case="seeds"><span class="case-index">02 / CONTINGENCY PLAN</span><strong>Freeze the seeds. Torch the farm.</strong><span>Humanity’s melting Arctic undo button. ↗</span></button><button class="case-card" data-case="ocean"><span class="case-index">03 / FRONTIER ETHICS</span><strong>Unexplored.<br>Already staked.</strong><span>Strip-mining the abyss to save the planet. ↗</span></button><button id="random-place" class="text-button">↗ PULL ANOTHER RECEIPT</button></aside>
-    <section class="spectral-controls"><div class="spectral-tabs" role="group" aria-label="Globe rendering mode"><button class="selected" data-spectrum="0" aria-pressed="true">VISIBLE</button><button data-spectrum="1" aria-pressed="false">AFTER DARK</button><button data-spectrum="2" aria-pressed="false">TOPOGRAPHY</button></div><label class="sun-clock" for="sun-offset"><span>SOLAR TIME <output id="sun-label">NOW · UTC</output></span><input id="sun-offset" type="range" min="-12" max="12" value="0" step="0.5" aria-label="Preview sunlight hours from now"></label></section>
+    <label class="sun-clock" for="sun-offset"><span>SOLAR TIME <output id="sun-label">NOW · UTC</output></span><input id="sun-offset" type="range" min="-12" max="12" value="0" step="0.5" aria-label="Preview sunlight hours from now"></label>
     <button id="open-evidence" class="evidence-button">◎ LIVE EARTH / CRUST TELEMETRY ↗</button>
-    <button id="ground-descend" hidden>↘ DESCEND INTO THIS LOCATION</button><button id="mobile-cases" class="mobile-cases">CASE FILES ↗</button>
-    <div class="orbital-caption"><span>⊕ SOL III</span><span>ONE PLANET. EIGHT BILLION EXCEPTIONS TO THE RULE.</span></div>
-    <div class="view-tools"><button id="descend-view" title="Explore selected city at street and building scale">↘ <span>DESCEND</span></button><button id="home-view" title="Reset orbit">⊕ <span>HOME</span></button><button id="cinema-view" title="Toggle cinematic view (Escape to restore)">⛶ <span>CINEMA</span></button><button id="rotation-toggle" aria-pressed="false">Ⅱ <span>PAUSE ORBIT</span></button></div>
-    <div class="hp hud-ticker neon-border" id="ticker-panel">
+    <div class="hud-ticker" id="ticker-panel">
       <div class="tag">PLANETARY INTERCEPT</div>
-      <div class="msg" id="ticker-msg">DRAG TO ORBIT · CLICK THE SURFACE TO INVESTIGATE</div>
+      <div class="orbital-caption">⊕ SOL III<br>ONE PLANET. EIGHT BILLION EXCEPTIONS TO THE RULE.</div>
       <div class="search-container">
         <input type="text" id="search-input" aria-label="Search for a place" placeholder="⌕  Search any city. Nobody gets a pass." autocomplete="off">
         <div id="search-results"></div>
       </div>
-    </div>
-
-    <div class="hp hud-coords neon-border">
-      <div><span class="lbl">LAT</span><span class="val" id="hud-lat">--</span></div>
-      <div><span class="lbl">LON</span><span class="val" id="hud-lon">--</span></div>
-      <div><span class="lbl">ALT</span><span class="val" id="hud-alt">--</span></div>
-      <div><span class="lbl">UTC</span><span class="val" id="hud-utc">--:--:--</span></div>
     </div>
 
     <div class="hp hud-stats neon-border">
@@ -107,19 +168,6 @@
       <button class="layer-btn warning" data-layer="livequakes"><span class="live-badge"></span>Quakes · LIVE</button>
       <button class="layer-btn warning" data-layer="liveevents"><span class="live-badge"></span>Events · LIVE</button>
       <button class="layer-btn info" data-layer="population">◌ Density</button>
-      <button class="layer-btn" id="tour-btn">▶ Guided autopsy</button>
-    </div>
-
-    <!-- Shoggoth Editorial Dock (bottom-center stage on desktop) -->
-    <div id="shoggoth-terminal" class="hp neon-border">
-      <div class="terminal-header"><span><i class="live-badge"></i> SHOGGOTH // AUDIT</span><span class="shoggoth-legend"><i class="leg-s"></i>PREACH ≠ <i class="leg-r"></i>PRACTICE</span></div>
-      <canvas id="shoggoth-creature" width="560" height="310" aria-label="An animated many-eyed Shoggoth watching you"></canvas>
-      <div id="shoggoth-text" aria-live="polite"></div>
-      <div class="terminal-actions">
-        <button id="next-arc" class="arc-btn">⚡ NEXT HYPOCRISY</button>
-        <button id="roast-spot">◎ ROAST THIS SPOT</button>
-        <button id="next-thought">HIT SOMEONE ELSE ↗</button>
-      </div>
     </div>
   </div>
 

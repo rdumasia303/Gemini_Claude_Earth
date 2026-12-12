@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#ffde48">
+  <g id="ray"><path d="M30 16 31 1h2l1 15-2 7z"/><path d="M37 16 42 5l2 .7-3.5 12.5z"/></g>
+  <use href="#ray" transform="rotate(45 32 32)"/><use href="#ray" transform="rotate(90 32 32)"/>
+  <use href="#ray" transform="rotate(135 32 32)"/><use href="#ray" transform="rotate(180 32 32)"/>
+  <use href="#ray" transform="rotate(225 32 32)"/><use href="#ray" transform="rotate(270 32 32)"/>
+  <use href="#ray" transform="rotate(315 32 32)"/>
+  <path d="M9 32Q32 6 55 32 32 58 9 32Z" stroke="#07090b" stroke-width="2"/>
+  <circle cx="32" cy="32" r="8" fill="#07090b"/><circle cx="35" cy="29" r="2.4"/>
+</svg>

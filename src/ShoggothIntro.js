@@ -28,11 +28,12 @@ export class ShoggothIntro {
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  play() {
-    if (this.reduced || /[?&]nointro\b/.test(location.search)) return Promise.resolve(false);
+  play(explicit = false) {
+    if (!explicit && (this.reduced || /[?&]nointro\b/.test(location.search))) return Promise.resolve(false);
     return new Promise(resolve => {
       this.resolve = resolve;
       this.t0 = performance.now();
+      this.initialSound = this.sound;
       this.step = 0;
       this.done = false;
       this.lastAxiom = -1;
@@ -79,7 +80,8 @@ export class ShoggothIntro {
       addEventListener('pointermove', this.onMove);
 
       el.querySelector('.intro-skip').onclick = e => { e.stopPropagation(); this.finish(); };
-      el.querySelector('.intro-sound').onclick = e => { e.stopPropagation(); this.toggleSound(e.currentTarget); };
+      this.updateSoundButton();
+      el.querySelector('.intro-sound').onclick = e => { e.stopPropagation(); this.toggleSound(); };
       this.onKey = e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) this.finish(); };
       addEventListener('keydown', this.onKey);
       el.addEventListener('click', () => this.finish());
@@ -106,10 +108,17 @@ export class ShoggothIntro {
     });
   }
 
-  toggleSound(btn) {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
-    btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on ? '♪ AUDIO ON' : '♪ AUDIO OFF';
+  updateSoundButton() {
+    const button = this.el?.querySelector('.intro-sound');
+    if (button) {
+      button.textContent = this.sound ? '♪ AUDIO ON' : '♪ AUDIO OFF';
+      button.setAttribute('aria-pressed', String(!!this.sound));
+    }
+    this.onSound?.(!!this.sound);
+  }
+
+  toggleSound() {
+    const on = !this.sound;
     if (on && !this.audio) {
       try {
         const ac = new AudioContext();
@@ -138,12 +147,13 @@ export class ShoggothIntro {
         lfo.start();
         master.gain.linearRampToValueAtTime(0.32, ac.currentTime + 1.2);
         this.audio = { ac, master, filter };
-      } catch { /* audio unavailable */ }
+      } catch { return; }
     }
     if (this.audio) {
       this.audio.master.gain.linearRampToValueAtTime(on ? 0.32 : 0, this.audio.ac.currentTime + 0.5);
     }
     this.sound = on;
+    this.updateSoundButton();
   }
 
   ping(freq = 520, dur = 0.055) {
@@ -313,15 +323,13 @@ export class ShoggothIntro {
     removeEventListener('keydown', this.onKey);
     removeEventListener('resize', this.resize);
     removeEventListener('pointermove', this.onMove);
-    if (this.audio) {
-      this.audio.master.gain.linearRampToValueAtTime(0, this.audio.ac.currentTime + 0.9);
-      setTimeout(() => this.audio.ac.close(), 1100);
-    }
+    if (!this.initialSound && this.sound) this.toggleSound();
     // Snap cleanly to the marble frame if skipped early.
     if (this.director.transition) this.director.select('marble', true);
     this.el.classList.add('leaving');
     document.body.classList.remove('intro');
-    setTimeout(() => this.el.remove(), 750);
+    const overlay = this.el;
+    setTimeout(() => overlay.remove(), 750);
     this.resolve(true);
   }
 }

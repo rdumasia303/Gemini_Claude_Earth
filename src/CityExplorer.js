@@ -68,7 +68,12 @@ export class CityExplorer {
 
     this.root = document.getElementById('surface-view');
     this.root.innerHTML = `<div id="city-map"></div><div class="surface-shade"></div>
-      <header class="surface-heading"><div class="eyebrow">SURFACE ENGINE // 3D TERRAIN · SATELLITE · WAYBACK</div><h1 id="city-name">Descending to surface.</h1><p id="city-coordinate"></p></header>
+      <section class="surface-context"><header class="surface-heading"><div class="eyebrow">SURFACE ENGINE // 3D TERRAIN · SATELLITE · WAYBACK</div><h1 id="city-name">Descending to surface.</h1><p id="city-coordinate"></p></header>
+      <aside class="city-intel"><nav class="intel-tabs"><button data-intel="brief" class="selected">BRIEF</button><button data-intel="conditions">CONDITIONS</button><button data-intel="nearby">NEARBY</button></nav>
+      <div class="intel-scroll"><section data-intel-panel="brief"><div id="city-summary" class="feed-loading">Assembling location intelligence…</div><div class="urban-verdict" id="city-verdict"></div><div class="source-note">SHOGGOTH AUDIT // SATIRE</div></section>
+      <section data-intel-panel="conditions" hidden><div id="city-weather"></div><div id="city-air"></div></section>
+      <section data-intel-panel="nearby" hidden><p class="intel-intro">Encyclopedia places within 10 km of the selected coordinates. Select one to fly there and read its history.</p><button id="city-rescan" class="dossier-action">SCAN CURRENT MAP CENTRE ↗</button><div id="city-nearby"></div></section></div></aside>
+      </section>
       <div class="city-search-wrap"><form id="city-search-form"><input id="city-search" aria-label="Search cities or coordinates" placeholder="Search any city, mountain, or lat, lon" autocomplete="off"><button aria-label="Search">↗</button></form><div id="city-search-results"></div></div>
       <div class="city-mode-controls">
         <button data-map-mode="hybrid" class="selected">HYBRID 3D</button>
@@ -93,10 +98,6 @@ export class CityExplorer {
         <div class="ep-stats" id="ep-stats">Click 2+ points on the terrain to measure distance, climb, and grade.</div>
         <svg id="ep-svg" viewBox="0 0 360 96" preserveAspectRatio="none"></svg>
       </div>
-      <aside class="city-intel"><nav class="intel-tabs"><button data-intel="brief" class="selected">BRIEF</button><button data-intel="conditions">CONDITIONS</button><button data-intel="nearby">NEARBY</button></nav>
-      <div class="intel-scroll"><section data-intel-panel="brief"><div id="city-summary" class="feed-loading">Assembling location intelligence…</div><div class="urban-verdict" id="city-verdict"></div><div class="source-note">SHOGGOTH AUDIT // SATIRE</div></section>
-      <section data-intel-panel="conditions" hidden><div id="city-weather"></div><div id="city-air"></div></section>
-      <section data-intel-panel="nearby" hidden><p class="intel-intro">Encyclopedia places within 10 km of the selected coordinates. Select one to fly there and read its history.</p><button id="city-rescan" class="dossier-action">SCAN CURRENT MAP CENTRE ↗</button><div id="city-nearby"></div></section></div></aside>
       <div id="city-object" hidden></div><div class="city-map-status" id="city-map-status" role="status">LOADING 3D TERRAIN &amp; SATELLITE IMAGERY…</div>
       <footer class="surface-footer"><div class="destination-strip">${DESTINATIONS.map((d, i) => `<button data-destination="${i}"><span>${String(i + 1).padStart(2, '0')}</span>${d.name}<small>${d.tag}</small></button>`).join('')}</div><div class="surface-help"><span>SCROLL: ZOOM · RIGHT-DRAG / CTRL+DRAG: 3D TILT · DROP GEOJSON/KML ON MAP · CLICK BUILDING: INSPECT</span><button id="city-return">↑ RETURN TO ORBIT</button></div></footer>`;
     this.bind();
@@ -169,10 +170,11 @@ export class CityExplorer {
 
     this.root.querySelector('#city-share').onclick = async e => {
       if (!this.map) return;
+      const button = e.currentTarget;
       const c = this.map.getCenter(), url = new URL(location.href);
       url.hash = `city=${c.lat.toFixed(5)},${c.lng.toFixed(5)},${this.map.getZoom().toFixed(1)}`;
-      try { await navigator.clipboard.writeText(url.href); e.currentTarget.textContent = 'LINK COPIED ✓'; }
-      catch { e.currentTarget.textContent = 'LINK IN ADDRESS BAR ✓'; history.replaceState(null, '', url); }
+      try { await navigator.clipboard.writeText(url.href); button.textContent = 'LINK COPIED ✓'; }
+      catch { button.textContent = 'LINK IN ADDRESS BAR ✓'; history.replaceState(null, '', url); }
       setTimeout(() => { this.root.querySelector('#city-share').textContent = 'COPY LINK ↗'; }, 3000);
     };
 
@@ -351,24 +353,31 @@ export class CityExplorer {
       });
       this.map.on('error', () => { this.root.querySelector('#city-map-status').textContent = 'SOME TILES UNAVAILABLE · CHECK CONNECTION / TRY ANOTHER VIEW'; });
       this.map.on('dragstart', () => { this.orbit = false; this.root.querySelector('#city-orbit').classList.remove('selected'); this.root.querySelector('#city-orbit').setAttribute('aria-pressed', 'false'); });
-      this.map.on('move', () => {
+      const updateCoordinates = () => {
         if (!this.active) return;
         const c = this.map.getCenter();
-        const elev = this.terrainOn ? this.map.queryTerrainElevation(c) : null;
-        const altStr = Number.isFinite(elev) ? ` · ELEV ${Math.round(elev).toLocaleString()} m` : '';
+        const elev = this.elevation(c);
+        const altStr = Number.isFinite(elev) ? ` · ELEV ${Math.round(elev).toLocaleString()}\u00a0m` : '';
         this.root.querySelector('#city-coordinate').textContent = `${this.place.country ? this.place.country + ' / ' : ''}${c.lat.toFixed(4)}° ${c.lng.toFixed(4)}° · Z${this.map.getZoom().toFixed(1)}${altStr}`;
-      });
+      };
+      this.map.on('move', updateCoordinates);
+      this.map.on('idle', updateCoordinates);
       this.map.on('mousemove', e => {
         if (!this.active || !this.ready || !this.terrainOn) return;
-        const elev = this.map.queryTerrainElevation(e.lngLat);
+        const elev = this.elevation(e.lngLat);
         if (Number.isFinite(elev)) {
-          this.root.querySelector('#city-coordinate').textContent = `${this.place.country ? this.place.country + ' / ' : ''}${e.lngLat.lat.toFixed(4)}° ${e.lngLat.lng.toFixed(4)}° · CURSOR ${Math.round(elev).toLocaleString()} m`;
+          this.root.querySelector('#city-coordinate').textContent = `${this.place.country ? this.place.country + ' / ' : ''}${e.lngLat.lat.toFixed(4)}° ${e.lngLat.lng.toFixed(4)}° · CURSOR ${Math.round(elev).toLocaleString()}\u00a0m`;
         }
       });
     } else {
       this.map.resize();
       this.map.setPadding(this.padding());
-      this.map.flyTo({ center: [place.lon, place.lat], zoom, pitch: 64, bearing: -22, duration: 1800, essential: false });
+      const current = this.map.getCenter();
+      const target = { center: [place.lon, place.lat], zoom, pitch: 64, bearing: -22 };
+      // Long flights would request terrain and raster tiles across several
+      // continents, delaying the first usable frame at the destination.
+      if (distanceKm({ lat:current.lat, lon:current.lng }, place) > 100) this.map.jumpTo(target);
+      else this.map.flyTo({ ...target, duration: 1400, essential: false });
     }
     if (['Surface scan', 'Shared location'].includes(place.name)) this.identify(place, request);
     else this.summary(place, request);
@@ -384,6 +393,13 @@ export class CityExplorer {
 
   padding() { return innerWidth > 900 ? { left: 340, right: 60, top: 80, bottom: 110 } : { left: 0, right: 0, top: 90, bottom: 220 }; }
 
+  elevation(point) {
+    if (!this.ready || !this.terrainOn || !this.map.isSourceLoaded('aws-terrain')) return null;
+    // MapLibre reports rendered elevations, including the visual relief boost.
+    const height = this.map.queryTerrainElevation(point);
+    return Number.isFinite(height) ? height / (this.map.getTerrain()?.exaggeration || 1) : null;
+  }
+
   bindMap() {
     this.map.on('click', e => {
       if (this.measuring) { this.measure(e.lngLat); return; }
@@ -391,7 +407,7 @@ export class CityExplorer {
       if (!features.length) { this.root.querySelector('#city-object').hidden = true; return; }
       const f = features[0], p = f.properties, card = this.root.querySelector('#city-object');
       const height = Number(p.render_height), minimum = Number(p.render_min_height);
-      const ground = this.terrainOn ? this.map.queryTerrainElevation(e.lngLat) : null;
+      const ground = this.elevation(e.lngLat);
       card.hidden = false;
       card.innerHTML = `<button class="object-close" aria-label="Close building inspector">×</button><div class="eyebrow">${f.sourceLayer === 'building' ? '3D BUILDING FOOTPRINT' : 'POINT OF INTEREST'}</div><h3>${esc(p.name_en || p.name || p.class || 'Mapped structure')}</h3><div class="object-grid">${Number.isFinite(height) ? `<div><b>${height} m</b><span>HEIGHT</span></div>` : ''}${Number.isFinite(ground) ? `<div><b>${Math.round(ground)} m</b><span>GROUND ELEV</span></div>` : ''}${Number.isFinite(minimum) && minimum > 0 ? `<div><b>${minimum} m</b><span>BASE</span></div>` : ''}<div><b>${esc(p.subclass || p.class || 'OSM')}</b><span>TYPE</span></div></div><p>OpenStreetMap footprint draped on AWS 3D terrain DEM.</p><a href="https://www.openstreetmap.org/?mlat=${e.lngLat.lat}&mlon=${e.lngLat.lng}#map=19/${e.lngLat.lat}/${e.lngLat.lng}" target="_blank" rel="noopener noreferrer">INSPECT ON OPENSTREETMAP ↗</a>`;
       card.querySelector('.object-close').onclick = () => card.hidden = true;
@@ -458,7 +474,7 @@ export class CityExplorer {
     }
 
     if (this.measurePoints.length < 2) {
-      const e0 = this.map.queryTerrainElevation([coordinate.lng, coordinate.lat]);
+      const e0 = this.elevation([coordinate.lng, coordinate.lat]);
       this.root.querySelector('#ep-stats').textContent = `Point 1 set (${Number.isFinite(e0) ? Math.round(e0) + ' m' : '—'}). Click next point to plot 3D elevation profile.`;
       return;
     }
@@ -481,8 +497,13 @@ export class CityExplorer {
       const f = seg.d > 0 ? Math.min(1, Math.max(0, (target - seg.start) / seg.d)) : 0;
       const lat = seg.a.lat + (seg.b.lat - seg.a.lat) * f;
       const lon = seg.a.lon + (seg.b.lon - seg.a.lon) * f;
-      const el = this.map.queryTerrainElevation([lon, lat]);
-      elevs.push(Number.isFinite(el) ? el : 0);
+      const el = this.elevation([lon, lat]);
+      if (el === null) {
+        this.root.querySelector('#ep-stats').textContent = 'Elevation unavailable. Enable terrain and wait for the map to load before placing a waypoint.';
+        this.root.querySelector('#ep-svg').replaceChildren();
+        return;
+      }
+      elevs.push(el);
     }
 
     const minE = Math.min(...elevs), maxE = Math.max(...elevs), span = Math.max(10, maxE - minE);

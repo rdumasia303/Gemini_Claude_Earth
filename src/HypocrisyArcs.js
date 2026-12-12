@@ -6,8 +6,19 @@ import { escapeHTML as esc } from './locationData.js';
 // 3D Hypocrisy Arcs: glowing gradient curves linking what a place PREACHES (gilded brass)
 // to what it actually DOES (signal vermilion), with floating clickable pills on the globe
 // and pinned PREACH / PRACTICE endpoint cards whenever an arc is spotlighted.
-const STATED_COL = new THREE.Color(0xf0c35a);
-const RECEIPT_COL = new THREE.Color(0xff4229);
+const STATED_COL = new THREE.Color(0xffd942);
+const RECEIPT_COL = new THREE.Color(0xff4d30);
+
+const LABEL_LAYOUT = {
+  'oslo-oil': ['startBeacon',1,-1],
+  'zurich-caymans': ['startBeacon',-1,-1],
+  'paris-niamey': ['endBeacon',-1,1],
+  'dubai-dhaka': ['startBeacon',1,1],
+  'beijing-shenzhen': ['startBeacon',1,-1],
+  'london-bvi': ['endBeacon',-1,1],
+  'valley-cobalt': ['startBeacon',-1,-1],
+  'dc-doha': ['startBeacon',1,-1],
+};
 
 function makeGlowDisc() {
   const c = document.createElement('canvas');
@@ -50,7 +61,7 @@ export class HypocrisyArcs {
     this.onSelect = onSelect || null;
     this.group = new THREE.Group();
     this.group.name = 'hypocrisy-arcs';
-    this.beacons = [];
+    this.targets = [];
     this.arcs = [];
     this.selectedId = null;
     this.cycleIndex = -1;
@@ -71,8 +82,8 @@ export class HypocrisyArcs {
     this.cardTo.hidden = true;
     overlay.append(this.cardFrom, this.cardTo);
 
-    const beaconGeo = new THREE.SphereGeometry(0.0115, 12, 10);
-    const haloGeo = new THREE.RingGeometry(0.015, 0.023, 20);
+    const beaconGeo = new THREE.SphereGeometry(0.0068, 12, 10);
+    const haloGeo = new THREE.RingGeometry(0.013, 0.0155, 32);
 
     HYPOCRISY_ARCS.forEach((arc, idx) => {
       const pts = buildArcPoints(arc.from, arc.to, 52);
@@ -94,7 +105,7 @@ export class HypocrisyArcs {
       const mat = new THREE.LineBasicMaterial({
         vertexColors: true,
         transparent: true,
-        opacity: 0.62,
+        opacity: 0.89,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
@@ -104,7 +115,7 @@ export class HypocrisyArcs {
 
       const makeBeacon = (end, role) => {
         const isStated = role === 'PREACH';
-        const col = isStated ? 0xf0c35a : 0xff4229;
+        const col = isStated ? 0xffd942 : 0xff4d30;
         const pos = geoVector(end.lat, end.lon, 1.007);
         const mesh = new THREE.Mesh(
           beaconGeo,
@@ -131,12 +142,14 @@ export class HypocrisyArcs {
           arcId: arc.id,
         };
         this.group.add(mesh);
-        this.beacons.push(mesh);
+        this.targets.push(mesh);
         return { mesh, halo, pos };
       };
 
       const startBeacon = makeBeacon(arc.from, 'PREACH');
       const endBeacon = makeBeacon(arc.to, 'PRACTICE');
+      line.userData.info = startBeacon.mesh.userData.info;
+      this.targets.push(line);
 
       const apex = pts[Math.floor(pts.length / 2)].clone();
       const midVec = geoVector(arc.from.lat, arc.from.lon, 1)
@@ -150,7 +163,11 @@ export class HypocrisyArcs {
 
       const pill = document.createElement('button');
       pill.className = 'arc-pill';
-      pill.innerHTML = `<i></i>${esc(arc.short || arc.title)}`;
+      const [from, to] = arc.short.split(' ≠ ');
+      pill.innerHTML = `<span>${esc(from)} <b>≠</b> ${esc(to)}</span>`;
+      const leader = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      leader.innerHTML = '<path/><circle r="8"/><circle r="3.5"/>';
+      pill.append(leader);
       pill.title = `${arc.stated} ≠ ${arc.receipt}`;
       pill.hidden = true;
       overlay.append(pill);
@@ -163,7 +180,7 @@ export class HypocrisyArcs {
         mat,
         startBeacon,
         endBeacon,
-        pill,
+        pill, leader,
         phase: idx / HYPOCRISY_ARCS.length,
         speed: 0.22 + (idx % 4) * 0.035,
         midLat,
@@ -187,7 +204,7 @@ export class HypocrisyArcs {
     pulseGeo.setAttribute('position', new THREE.BufferAttribute(this.pulsePos, 3));
     pulseGeo.setAttribute('color', new THREE.BufferAttribute(this.pulseCol, 3));
     const pulseMat = new THREE.PointsMaterial({
-      size: 0.055,
+      size: 0.043,
       map: makeGlowDisc(),
       alphaTest: 0.01,
       vertexColors: true,
@@ -202,12 +219,16 @@ export class HypocrisyArcs {
     this.group.add(this.pulses);
 
     globe.earth.add(this.group);
-    this.group.visible = true;
+    this.visible = true;
   }
 
-  get visible() { return this.group.visible; }
+  get visible() { return this.enabled; }
   set visible(v) {
-    this.group.visible = !!v;
+    this.enabled = !!v;
+    this.group.visible = this.enabled;
+    const button = document.querySelector('[data-layer=hypocrisy]');
+    button.classList.toggle('on', this.enabled);
+    button.setAttribute('aria-pressed', String(this.enabled));
     if (!v) this.hideLabels();
   }
 
@@ -219,15 +240,19 @@ export class HypocrisyArcs {
 
   highlight(arcId) {
     this.selectedId = arcId;
+    document.body.classList.toggle('arc-focus', !!arcId);
     let selected = null;
     this.arcs.forEach(a => {
       const hit = !arcId || a.data.id === arcId;
       if (arcId && hit) selected = a;
-      a.mat.opacity = arcId ? (hit ? 0.96 : 0.14) : 0.62;
-      a.startBeacon.mesh.scale.setScalar(arcId && hit ? 1.5 : 1);
-      a.endBeacon.mesh.scale.setScalar(arcId && hit ? 1.5 : 1);
+      a.mat.opacity = arcId ? (hit ? 0.96 : 0.14) : 0.89;
+      for (const {mesh, halo} of [a.startBeacon, a.endBeacon]) {
+        mesh.visible = halo.visible = hit;
+        mesh.scale.setScalar(arcId && hit ? 1.25 : 1);
+      }
     });
     if (selected) {
+      this.cycleIndex = this.arcs.indexOf(selected);
       const d = selected.data;
       this.cardFrom.innerHTML = `<span class="ac-tag">PREACH · ${esc(d.from.n.toUpperCase())}</span><p>${esc(d.stated)}</p>`;
       this.cardTo.innerHTML = `<span class="ac-tag">PRACTICE · ${esc(d.to.n.toUpperCase())}</span><p>${esc(d.receipt)}</p><button class="ac-close" aria-label="Show all arcs">× ALL ARCS</button>`;
@@ -261,7 +286,7 @@ export class HypocrisyArcs {
   projectPoint(localVec, camera) {
     this._v.copy(localVec).applyMatrix4(this.globe.earth.matrixWorld);
     const dot = this._v.clone().normalize().dot(this._camDir);
-    if (dot < 0.14) return null;
+    if (dot < 1 / camera.position.length()) return null;
     this._v.project(camera);
     if (this._v.z < -1 || this._v.z > 1) return null;
     const x = (this._v.x * 0.5 + 0.5) * innerWidth;
@@ -271,12 +296,19 @@ export class HypocrisyArcs {
   }
 
   update(delta, camera) {
-    if (!this.group.visible) return;
+    const show = this.enabled && !document.body.matches('.intro,.cinema,.palantir,.neighbour-focus');
+    if (!show) {
+      if (this.group.visible) this.hideLabels();
+      this.group.visible = false;
+      return;
+    }
+    this.group.visible = true;
     this.elapsed += Math.min(delta, 0.1);
     const tmp = new THREE.Color();
     const nPts = 52;
     let idx = 0;
     for (const a of this.arcs) {
+      if (this.selectedId && a.data.id !== this.selectedId) continue;
       const pulseScale = 1 + Math.sin(this.elapsed * 3.2 + a.phase * 12) * 0.22;
       a.startBeacon.halo.scale.setScalar(pulseScale);
       a.endBeacon.halo.scale.setScalar(1 + Math.cos(this.elapsed * 3.2 + a.phase * 12) * 0.22);
@@ -297,14 +329,12 @@ export class HypocrisyArcs {
         idx++;
       }
     }
+    this.pulses.geometry.setDrawRange(0, idx);
     this.pulses.geometry.attributes.position.needsUpdate = true;
     this.pulses.geometry.attributes.color.needsUpdate = true;
 
     // Project floating labels only in clean desktop Earth view.
-    if (!camera || innerWidth <= 900 || document.body.dataset.view !== 'earth' ||
-        document.body.classList.contains('intro') || document.body.classList.contains('cinema') ||
-        document.body.classList.contains('palantir') || document.body.classList.contains('neighbour-focus') ||
-        camera.position.length() > 7) {
+    if (camera.position.length() > 7) {
       this.hideLabels();
       return;
     }
@@ -314,46 +344,50 @@ export class HypocrisyArcs {
 
     if (selected) {
       for (const a of this.arcs) a.pill.hidden = true;
-      const p1 = this.projectPoint(selected.startBeacon.pos, camera);
-      const p2 = this.projectPoint(selected.endBeacon.pos, camera);
-      if (p1) {
-        this.cardFrom.hidden = false;
-        // Push cards apart vertically if endpoints are close (e.g. Berlin ↔ Lusatia, Oslo ↔ North Sea)
-        const close = p2 && Math.hypot(p1.x - p2.x, p1.y - p2.y) < 190;
-        const yOff = close ? -52 : -18;
-        const xOff = close ? -105 : 16;
-        this.cardFrom.style.transform = `translate(${Math.round(p1.x + xOff)}px,${Math.round(p1.y + yOff)}px)`;
-      } else {
-        this.cardFrom.hidden = true;
+      this.cardFrom.hidden = false;
+      this.cardTo.hidden = false;
+      return;
+    }
+    this.cardFrom.hidden = this.cardTo.hidden = true;
+    const width = innerWidth;
+    const height = innerHeight;
+    const distance = camera.position.length();
+    const focal = height * camera.zoom / (2 * Math.tan(camera.fov * Math.PI / 360));
+    const radius = focal / Math.sqrt(Math.max(.01, distance * distance - 1));
+    const cy = height / 2 - (camera.view?.enabled ? camera.view.offsetY : 0);
+    const placed = [];
+    for (const a of this.arcs) {
+      // Four widely separated receipts at a time. Labels ride the endpoint,
+      // and everything remains accessible through Layers or the command palette.
+      const layout = LABEL_LAYOUT[a.data.id];
+      const { pill, leader } = a;
+      if (!layout || width < 850 || distance < 2.85 || placed.length >= 4) {
+        pill.hidden = true;
+        continue;
       }
-      if (p2) {
-        this.cardTo.hidden = false;
-        const close = p1 && Math.hypot(p1.x - p2.x, p1.y - p2.y) < 190;
-        const yOff = close ? 22 : 12;
-        const xOff = close ? 24 : 16;
-        this.cardTo.style.transform = `translate(${Math.round(p2.x + xOff)}px,${Math.round(p2.y + yOff)}px)`;
-      } else {
-        this.cardTo.hidden = true;
+      const [side, dx, dy] = layout;
+      const pt = this.projectPoint(a[side].pos, camera);
+      if (!pt) { pill.hidden = true; continue; }
+      const x = Math.round(pt.x + dx * radius * .27);
+      const y = Math.round(pt.y + dy * radius * .22);
+      const labelWidth = a.data.short.length * Math.max(6, width*.0045) + 28;
+      const left = x + (dx < 0 ? -labelWidth : 0);
+      const right = left + labelWidth;
+      if (left < width*.36 || right > width*.91 || y < 100 || y > cy+radius*.82 ||
+          placed.some(b => y < b.y + 44 && y > b.y - 44 && left < b.right && right > b.left)) {
+        pill.hidden = true;
+        continue;
       }
-    } else {
-      this.cardFrom.hidden = true;
-      this.cardTo.hidden = true;
-      // Show non-overlapping clickable midpoint pills for front-facing arcs (stay clear of rails).
-      const placed = [];
-      for (const a of this.arcs) {
-        const pt = this.projectPoint(a.apex, camera);
-        if (!pt || pt.x < 320 || pt.x > innerWidth - 330 || pt.y < 140 || pt.y > innerHeight - 230) {
-          a.pill.hidden = true;
-          continue;
-        }
-        const overlaps = placed.some(b => Math.abs(b.x - pt.x) < 145 && Math.abs(b.y - pt.y) < 28);
-        if (overlaps) {
-          a.pill.hidden = true;
-          continue;
-        }
-        placed.push(pt);
-        a.pill.hidden = false;
-        a.pill.style.transform = `translate(${Math.round(pt.x)}px,${Math.round(pt.y)}px) translate(-50%,-50%)`;
+      placed.push({ left, right, y });
+      pill.hidden = false;
+      pill.style.transform = `translate(${x}px,${y}px)`;
+      pill.classList.toggle('west', dx < 0);
+      pill.classList.toggle('practice', side === 'endBeacon');
+      const sx = pt.x-x, sy = pt.y-y;
+      leader.firstElementChild.setAttribute('d', `M0 0 H${sx*.35} L${sx} ${sy}`);
+      for (const circle of leader.querySelectorAll('circle')) {
+        circle.setAttribute('cx', sx);
+        circle.setAttribute('cy', sy);
       }
     }
   }

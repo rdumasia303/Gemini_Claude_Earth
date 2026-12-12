@@ -7,11 +7,13 @@ A cinematic planetary atlas, audited by a resident Shoggoth with a catastrophica
 
 ### 🌍 [**LIVE DEMO → rdumasia303.github.io/Gemini_Claude_Earth**](https://rdumasia303.github.io/Gemini_Claude_Earth/)
 
-![SHOGGOTH / EARTH — Full Earth globe with 3D Preach vs. Practice hypocrisy arcs, live NOAA aurora, and the Shoggoth Editorial Dock](screenshots/hero-earth.png)
+![SHOGGOTH / EARTH — Full Earth globe with 3D Preach vs. Practice hypocrisy arcs, live NOAA aurora, and the Shoggoth audit](screenshots/hero-earth.png)
 
 </div>
 
 ## Screenshots
+
+[Earth on mobile](screenshots/earth-mobile.png) · [Orbital sunrise](screenshots/orbital-sunrise.png)
 
 <table>
   <tr>
@@ -42,12 +44,13 @@ A cinematic planetary atlas, audited by a resident Shoggoth with a catastrophica
 
 ## Preach vs. Practice (3D Hypocrisy Arcs)
 
-- Twelve glowing 3D arcs span the globe from **what a place preaches** (gilded brass) to **what it actually practices** (signal vermilion), with animated traveling pulses, clickable floating globe pills, and pinned `PREACH` / `PRACTICE` callout cards whenever an arc is spotlighted.
-- Driven from the bottom-center **Shoggoth Editorial Dock** (an animated many-eyed Shoggoth canvas with **⚡ NEXT HYPOCRISY**, **◎ ROAST THIS SPOT**, and **HIT SOMEONE ELSE ↗**) or toggled via **⚡ Preach vs. Practice** in the overlays panel.
+- Select a gold-to-vermilion arc, a beacon or a projected label to see the **PREACH** and **PRACTICE** receipts. Open **Layers → Preach ≠ Practice** for the full index of twelve.
+- Use **Next hypocrisy** to step through the audits and **Roast this spot** to check your current view. The shuffle button asks Shoggoth for another verdict.
+- **Guided autopsy** visits each stop automatically. Open the Wikipedia brief from the stop title area. Press the pause button or drag the globe to stop.
 
 ## Command Palette (`Ctrl+K` / `⌘K`)
 
-Press **`Ctrl+K`** / **`⌘K`** (or click **`⌘K`** in the top scale bar) from anywhere to jump instantly to any city, 3D terrain destination (such as the Matterhorn or Grand Canyon), Preach vs. Practice arc, planet, spacecraft, volcano, Palantír mode, live planetary overlay, guided tour, or Cinema mode.
+Press **`Ctrl+K`** / **`⌘K`** (or click the search icon in the header) from anywhere to jump to a camera preset, case file, indexed city, 3D terrain destination (such as the Matterhorn or Grand Canyon), Preach vs. Practice arc, planet, spacecraft, volcano, Palantír mode, live planetary overlay, guided tour, or Cinema mode.
 
 ![Global Ctrl+K / ⌘K Command Palette](screenshots/command-palette.png)
 
@@ -66,28 +69,30 @@ Press **P** or choose **PALANTÍR**. The globe becomes dark scrying glass — lu
 - One physically based atmosphere (Rayleigh, Mie and ozone, single scattering with a multiple-scattering fill) feeds the sky limb, aerial perspective over the terrain and clouds, and the sunlight reaching the ground, so the terminator reddens naturally and the limb glows from orbit. Thickness is exaggerated about nine-fold for visibility; vertical optical depths stay physical. Night-side limbs show a thin green airglow layer.
 - Oceans use a GGX sun glint that breaks into animated wave glitter up close; city lights warm from sodium orange to white cores and glow through cloud decks.
 - Lens response: a glare, diffraction starburst and ghosts whose strength follows the analytic fraction of the solar disc visible past Earth's limb, plus film grain, vignette and slight chromatic fringing.
-- **07 / Sunrise** parks the camera above the limb and lets the real Sun rise over the atmosphere.
+- **06 / Orbital Sunrise** parks the camera above the limb and lets the real Sun rise over the atmosphere.
 - Resolution adapts on slower GPUs: the pixel ratio steps down when frames run long and recovers with headroom.
 
 ## The Shoggoth
 
-A skippable cinematic introduction plays on arrival (any key, click or **SKIP INTRO**; `?nointro` in the URL or reduced-motion preferences skip it). Sound is opt-in: a synthesised drone and the creature's voice through the browser's speech synthesis. There are also some easter eggs. The console has hints.
+The atlas opens on the globe. Choose **Play intro** for the original cinematic opening, or append `?intro` to the URL. Reduced motion and `?nointro` skip automatic playback. Click or press any key to skip the sequence. The speaker in the header toggles the synthesised ambient soundtrack. The console has hints about the easter eggs.
 
 ## Earth observatory
 
 - An 8K Earth with displaced terrain, normal-map detail, rich surface colour, ocean highlights, six drifting cloud layers with internal shading and sunlit edges, a day/night boundary, city lights and an atmosphere integrating Rayleigh and Mie scattering with view- and sunlight-path extinction.
-- A ray-marched polar emission volume replaces the old latitude-ring meshes. Animated, domain-warped light sheets spread across both tilted polar caps, with diffuse emission and green-to-violet altitude colour. The effect is a cinematic storm illustration, not a physical space-weather forecast. Six director presets reveal the blue marble, polar night, the Himalayas, orbital dawn, electrical civilisation and volcanic sites.
+- A ray-marched polar emission volume replaces the old latitude-ring meshes. Animated, domain-warped light sheets spread across both tilted polar caps, with diffuse emission and green-to-violet altitude colour. The effect is a cinematic storm illustration, not a physical space-weather forecast. Seven director presets reveal the blue marble, polar night, the Himalayas, the terminator, electrical civilisation, orbital sunrise and volcanic sites. Swipe the filmstrip on a narrow screen or collapse it to give the globe more space.
 - Adjust polar emission intensity and terrain exaggeration from 1× to 60×, switch between cinematic and approximate UTC sunlight, preview the Sun ±12 hours, and toggle HDR bloom, clouds, auroras, aircraft, spacecraft, lightning and volcanic illustrations.
 - Modelled ISS, Hubble and illustrative Earth-observation/communications spacecraft. Select a craft to follow it, orbit the model and open its mission brief. Models include solar arrays, modules, radiators and telescope hardware; directional illumination and shadow mapping shade the hardware.
 - Circular orbital motion uses nominal altitude/inclination and periods calculated from Earth's gravitational parameter. Pause or select 1×, 60× or 600× playback. ISS telemetry takes precedence while a recent reading is available.
 - Animated aircraft connect real airport coordinates along great-circle paths, leaving fading trails. Click aircraft for route distances and interpretation.
 - Nine selectable volcanic sites with illustrative lava, craters and plumes, geological summaries and Smithsonian Global Volcanism Program links. These animations **do not report current eruptions**.
 - Scroll down to enter the city map, select city labels, or click the surface for identification and weather. Search, curated layers, live earthquake/event feeds, source files and the guided autopsy remain available.
-- **Cinema** hides the HUD; **Home** restores the blue marble. Director views pause automatic Earth rotation; the rotation button resumes it.
+- **Cinema** hides the HUD and **Home** restores the blue marble. Camera presets pause automatic Earth rotation. The six close-up presets start with arcs hidden. Switch them back on in **Layers**.
 
 ## Earth’s neighbourhood
 
-All seven other planets render in the Earth scene, including Saturn’s and Uranus’s rings. Natural-body radii and orbital distances share one scale. **System** frames the orbits; the planet bar, locators and **Recenter** bring tiny bodies into view. **Home** returns to the globe. On phones, **Explore**, **Controls**, and **Details** open one scrollable panel at a time, and the auditor's current remark sits above the tab bar in full; tapping it calls up the next one. All three views use this layout; planet lists, playback settings, effects and information stay available without covering the scene by default. Desktop panels return when the viewport widens, where they flow inside two side rails and a centred stage rather than fixed offsets: panels stack in order and a shorter screen scrolls its rail instead of stacking two panels on top of each other. Phones and other small or touch screens load a reduced texture set and lighter geometry so the solar atlas fits inside a mobile graphics budget; the site says so, and is best viewed on desktop. A view that still fails to start reports why and offers another attempt rather than a dead end.
+All seven other planets render in the Earth scene, including Saturn’s and Uranus’s rings. Natural-body radii and orbital distances share one scale. Open **Worlds** to reach the planet controls and true-scale system view. **Home** returns to the globe. **Lab** contains sunlight, weather effects, spacecraft and terrain controls. **Live** opens the feed switches and satellite search.
+
+On phones, Earth keeps the audit and instruments within reach of the globe. In Surface and Solar, **Explore**, **Controls** and **Details** open one scrollable panel at a time. Phones and smaller screens use a reduced texture set and lighter geometry.
 
 The Moon follows an inclined elliptical orbit at physical scale and keeps its near face towards Earth. Its lighting uses the Sun’s position, including Earth occultation. Planet positions use the JPL approximate Keplerian model; natural moons use simplified paths and initial phases, not observational ephemerides. Cinematic lighting presets rotate the celestial frame coherently. Artificial hardware remains enlarged.
 
@@ -147,7 +152,7 @@ npm run build
 node --test tests/*.test.js
 ```
 
-Vite serves `/`, matching the current deployment base, and writes production assets to `dist/`. No API keys or backend are required. The bundled 8K imagery makes initial loading substantial. Pixel ratio is capped at 2; the city map and solar atlas load on demand. WebGL2 is required for the city map. Bloom can be disabled on slower graphics hardware.
+Vite serves `/` locally and writes production assets to `dist/` with relative paths for hosting at a domain root or in a project directory. No API keys or backend are required. The bundled 8K imagery makes initial loading substantial. Pixel ratio is capped at 2. The city map and solar atlas load on demand. WebGL2 is required for the city map. Bloom can be disabled on slower graphics hardware.
 
 Keyboard: `Ctrl+K` / `⌘K` Command Palette, `P` Palantír, `H` diagnostics, `B` bloom, `A` aurora, `T` atmosphere, `O` orbital hardware, `S` solar atlas, `L` city labels, `R` stars, `X` hover inspection, `G` guided tour, `Escape` close/return. Shortcuts are ignored while typing. Reduced-motion handling freezes polar-light evolution and covers automatic globe rotation, Shoggoth animation and text transitions; individual scene effects can also be disabled in the director controls.
 
@@ -159,4 +164,4 @@ Production build plus local Chrome/Playwright checks inspect JavaScript and shad
 
 Original Earth application directed by rdumasia and built with Antigravity, Gemini, and Claude. Observatory, city explorer, solar atlas and expanded Earth rendering by Codex.
 
-Textures: [Solar System Scope](https://www.solarsystemscope.com/textures), CC BY 4.0. Rendering: Three.js and MapLibre GL JS. Build tooling: Vite. Fonts: Google Fonts. Map attribution is displayed in the surface explorer.
+Textures: [Solar System Scope](https://www.solarsystemscope.com/textures), CC BY 4.0. Rendering: Three.js and MapLibre GL JS. Build tooling: Vite. The interface uses locally bundled Geist and Geist Mono. The [camera preset artwork and prompt](docs/preset-art.md) document the illustrated previews. Map attribution is displayed in the surface explorer.

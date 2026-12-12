@@ -13,35 +13,18 @@
  .mobile-sheet-scroll { max-height:calc(100dvh - 288px);overflow:auto;overscroll-behavior:contain;padding:16px; }
  .mobile-deck [hidden] { display:none!important; }
  .mobile-deck button:focus-visible,.mobile-deck select:focus-visible,.mobile-deck input:focus-visible { outline:2px solid #e8b84b;outline-offset:2px; }
- .mobile-pane>*,body[data-view="earth"] .mobile-pane>.earth-neighbours,body[data-view="earth"] .mobile-pane>.celestial-controls,body[data-view="earth"] .mobile-pane>#earth-shot-caption,
+ .mobile-pane>*,
  #solar-view .mobile-pane>.solar-footer,#solar-view .mobile-pane>.solar-actions,#solar-view .mobile-pane>.solar-time,#solar-view .mobile-pane>.solar-explore,#solar-view .mobile-pane>#planet-dossier,
  #surface-view .mobile-pane>.city-search-wrap,#surface-view .mobile-pane>.surface-footer,#surface-view .mobile-pane>.city-mode-controls,#surface-view .mobile-pane>.city-intel {
   position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0 0 16px!important;
  }
  .mobile-pane button,.mobile-pane select { min-height:44px!important;font-size:12px!important; }
  .mobile-pane input:not([type="range"]) { font-size:16px!important;min-height:44px; }
- .mobile-pane #earth-lab-body { max-height:none!important;overflow:visible!important; }
  #star-labels { display:none!important; }
  .mobile-tabs { gap:6px; }
  .mobile-tabs button { padding:0 4px; }
- .mobile-shoggoth { position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:59;padding:12px 14px;text-align:left;font:12px/1.55 var(--sans);color:#e5dfd2;background:#111116e6;border:1px solid #d8d2c424;border-left:2px solid #e8b84b80;border-radius:8px;pointer-events:auto;max-height:min(52dvh,420px);overflow:auto;overscroll-behavior:contain; }
- .mobile-deck.sheet-open .mobile-shoggoth,body.cinema .mobile-shoggoth { display:none; }
- .mobile-shoggoth .shoggoth-cursor { display:none; }
- @media(max-height:700px) { .mobile-shoggoth { font-size:11px;line-height:1.5; } }
  .mobile-desktop-note { margin:0;padding:9px 16px;background:#111116;border-top:1px solid #dad3c426;font:9px/1.5 var(--mono);letter-spacing:.6px;color:#9c968a;text-align:center; }
  .mobile-pane p { font-size:13px!important;line-height:1.65!important; }
- body[data-view="earth"] .mobile-pane #earth-mobile-tools { display:block!important;position:static!important;width:100%!important;padding:0!important;border:0!important;overflow:visible!important;max-height:none!important; }
- body[data-view="earth"] #earth-tools-toggle { display:none!important; }
- .mobile-pane .earth-neighbours { display:grid;grid-template-columns:repeat(3,1fr);overflow:visible!important;background:none; }
- .mobile-pane .celestial-controls { display:flex;flex-wrap:wrap;gap:10px; }
- .mobile-pane .celestial-controls output { font-size:11px; }
- .mobile-pane .view-tools { display:flex;justify-content:center; }
- .mobile-pane .hud-ticker { display:block!important;background:none!important;padding:0!important; }
- .mobile-pane .hud-ticker .tag { display:none; }
- .mobile-pane .hud-ticker .msg { display:block;max-height:none;overflow:visible;font-size:11px!important;line-height:1.7!important;color:#d6d0c4;margin-bottom:12px; }
- .mobile-pane #earth-shot-caption { display:block!important;text-align:left; }
- .mobile-pane #earth-shot-caption small { font-size:11px;line-height:1.6; }
- .mobile-pane .neighbour-actions { justify-content:flex-start; }
  .mobile-pane .planet-dock,.mobile-pane .destination-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible; }
  #solar-view .mobile-pane .planet-dock button { min-width:0; }
  #solar-view .mobile-pane .solar-actions { display:flex;flex-wrap:wrap;overflow:visible; }
@@ -60,17 +43,15 @@
  #surface-view .mobile-pane .intel-tabs button { flex:1;padding:8px; }
  .mobile-pane .surface-help>span { display:none; }
  .mobile-pane .surface-help button { display:block; }
- .mobile-context { position:fixed;top:120px;left:16px;right:16px;font:20px var(--sans);color:#ede8de;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px #000; }
- body[data-view="earth"] .planet-heading,body[data-view="earth"] .hud-controls,body[data-view="earth"] .hud-coords,body[data-view="earth"] .hud-iss,body[data-view="earth"] .hud-stats { display:none!important; }
  #solar-view .solar-heading,#surface-view .surface-heading { top:120px;left:16px;right:16px;max-width:none; }
  #solar-view .solar-heading h1,#surface-view .surface-heading h1 { font-size:21px;line-height:1.15;margin:0;max-width:100%; }
  #solar-view .solar-heading h1 br { display:none; }
  #solar-view .solar-heading h1 em:before { content:' '; }
  #solar-view .solar-heading .eyebrow,#surface-view .surface-heading .eyebrow,#surface-view .surface-heading p { display:none; }
- #surface-view .city-map-status { bottom:78px;left:50px;right:50px;font-size:9px; }
+ #surface-view .city-map-status { bottom:calc(130px + env(safe-area-inset-bottom));left:105px;right:10px;font-size:9px; }
  #surface-view .maplibregl-ctrl-top-right { top:170px!important;right:12px!important; }
- #surface-view .maplibregl-ctrl-bottom-left { bottom:70px!important; }
- #surface-view .maplibregl-ctrl-bottom-right { bottom:70px!important; }
+ #surface-view .maplibregl-ctrl-bottom-left { bottom:calc(125px + env(safe-area-inset-bottom))!important;left:0!important; }
+ #surface-view .maplibregl-ctrl-bottom-right { bottom:calc(65px + env(safe-area-inset-bottom))!important; }
  #surface-view #city-object { top:165px;bottom:auto;max-height:calc(100dvh - 250px);overflow:auto; }
  #wiki-panel { top:120px!important;bottom:75px!important;height:auto!important;max-height:calc(100dvh - 195px); }
  @media(max-height:600px) { .mobile-context,#solar-view .solar-heading,#surface-view .surface-heading { display:none; }.mobile-sheet{max-height:calc(100dvh - 155px)}.mobile-sheet-scroll{max-height:calc(100dvh - 253px)} }

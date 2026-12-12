@@ -169,12 +169,12 @@ export class Stellarium {
     }
 
     createRandomField() {
-        // ~2000 dim random stars for visual density
+        // A backdrop of dim random stars for visual density
         const positions = [];
         const sizes = [];
         const colors = [];
 
-        for (let i = 0; i < 2000; i++) {
+        for (let i = 0; i < 25000; i++) {
             // Uniform distribution on sphere
             const u = Math.random();
             const v = Math.random();
@@ -191,7 +191,7 @@ export class Stellarium {
             const mag = 2.5 + Math.random() * 3; // dim stars
             const brightness = Math.max(0.1, 1.0 - mag * 0.2);
             sizes.push(brightness * 1.5);
-            colors.push(0.9, 0.9, 0.95);
+            colors.push(brightness*.85,brightness*.94,brightness*1.15);
         }
 
         const geo = new THREE.BufferGeometry();
@@ -203,7 +203,7 @@ export class Stellarium {
             sizeAttenuation: false,
             vertexColors: true,
             transparent: true,
-            opacity: 0.5,
+            opacity: 0.62,
             depthWrite: false
         });
 

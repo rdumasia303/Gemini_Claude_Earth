@@ -1,7 +1,8 @@
 import './exploration.css';
-import './earth-experience.css';
+import { placeCity } from './viewNavigation.js';
+import { icon } from './icons.js';
 import { initMobileDeck } from './MobileDeck.js';
-import { initEarthLayout } from './earthLayout.js';
+import { initEarthLayout, setRotationButton } from './earthLayout.js';
 import { LITE_GRAPHICS } from './textureCache.js';
 import { EarthNeighbourhood } from './EarthNeighbourhood.js';
 import { LivingEarth } from './LivingEarth.js';
@@ -110,14 +111,21 @@ async function init() {
   // Separate renderers at their useful scales: orbital globe, tiled streets, solar atlas.
   let mode = 'earth', cityExplorer = null, solarAtlas = null, modeRequest = 0;
   let selectedPlace = DESTINATIONS[0];
+  let scanRequest = 0;
+  function clearScan() {
+    scanRequest++;
+    document.getElementById('ground-descend').hidden = true;
+    document.getElementById('wiki-panel').classList.remove('open');
+  }
   function setMode(next) {
+    if (next !== 'earth' && palantir.on) palantir.toggle(false);
     mode = next;
     if (next !== 'earth') director.clear();
     const modeLoading = document.getElementById('mode-loading');
     modeLoading.hidden = true; modeLoading.classList.remove('mode-error');
     document.body.dataset.view = next;
+    clearScan();
     document.body.classList.remove('cinema');
-    document.getElementById('wiki-panel').classList.remove('open');
     document.getElementById('inspect-popup').style.display = 'none';
     document.querySelectorAll('[data-world-mode]').forEach(b => { b.classList.toggle('selected', b.dataset.worldMode === next); b.setAttribute('aria-pressed', String(b.dataset.worldMode === next)); });
     document.getElementById('surface-view').hidden = next !== 'surface';
@@ -191,11 +199,8 @@ async function init() {
   const life = new LivingEarth(scene, globe);
   const focusArc = (item) => {
     stopTour();
-    const arcBtn = document.querySelector('[data-layer="hypocrisy"]');
-    if (arcBtn) { arcBtn.classList.add('on'); arcBtn.setAttribute('aria-pressed', 'true'); }
     rotationPaused = true;
-    const rotBtn = document.getElementById('rotation-toggle');
-    if (rotBtn) { rotBtn.innerHTML = '▶ <span>RESUME ORBIT</span>'; rotBtn.setAttribute('aria-pressed', 'true'); }
+    setRotationButton(true);
     flyToLatLon(item.midLat, item.midLon, item.data.title, item.viewDist);
     document.getElementById('ticker-msg').innerText = `PREACH ≠ PRACTICE // ${item.data.short}`;
     hud.holdThoughts(26000);
@@ -210,26 +215,46 @@ async function init() {
   loadAurora(globe.aurora).then(a => { live.aurora = a; document.dispatchEvent(new CustomEvent('live-aurora', { detail: a })); }).catch(e => { live.auroraError = e.message; document.dispatchEvent(new CustomEvent('live-aurora', { detail: null })); });
   const cinema = new CinemaFX(composer, camera, globe, { insertAt: 2 });
   window.__earth.cinema = cinema;
+  // Keep the user's Full Earth overlay choice. The photographic presets
+  // start clean, and the same Layers switch is available in each one.
+  let marbleArcs = true;
   const director = new EarthDirector({ scene, globe, orbits: earthOrbits, neighbourhood, life, camera, controls, renderer, hud,
-    onStart: () => { stopTour(); targetCamPos = null; rotationPaused = true; const button=document.getElementById('rotation-toggle');button.innerHTML='▶ <span>RESUME ORBIT</span>';button.setAttribute('aria-pressed','true'); }
+    onStart: preset => {
+      clearScan();
+      hypocrisyArcs.highlight(null);
+      if (preset) hypocrisyArcs.visible = preset === 'marble' && marbleArcs;
+      stopTour();
+      targetCamPos = null;
+      rotationPaused = true;
+      setRotationButton(true);
+    }
   });
   function showHardwareInfo(info) {
     hud.wikiRequest = (hud.wikiRequest || 0) + 1;
     if (info.arcId) {
       hypocrisyArcs.highlight(info.arcId);
-      hud.holdThoughts(26000);
-      hud.typeText(hud.shoggothText, `${info.title}: ${info.shoggoth}`, 14);
+      focusArc(hypocrisyArcs.arcs.find(a => a.data.id === info.arcId));
+      return;
     }
     director.showInfo(info);
   }
   function hardwareHit() {
-    const targets = [globe.earth, ...neighbourhood.targets];
-    if (hypocrisyArcs.visible) targets.push(...hypocrisyArcs.beacons);
+    // Cast against the surface separately. Recursing into Earth also hits
+    // invisible effects and would use the default one-Earth-radius line tolerance.
+    const targets = neighbourhood.targets;
+    if (hypocrisyArcs.group.visible) {
+      const px = matchMedia('(pointer: coarse)').matches ? 9 : 4;
+      const depth = Math.max(.08, camera.position.length() - .8);
+      raycaster.params.Line.threshold = px * depth * 2 * Math.tan(camera.fov*Math.PI/360) / (innerHeight * camera.zoom);
+      for (const target of hypocrisyArcs.targets) if (target.visible) targets.push(target);
+    }
     if (life.flights.visible) targets.push(life.aircraft);
     if (life.volcanoes.visible) targets.push(...life.volcanicSites.map(v => v.root));
     if (earthOrbits.group.visible) targets.push(...earthOrbits.satellites.map(s => s.mesh), earthOrbits.moonMesh);
     const hit = raycaster.intersectObjects(targets, true)[0];
-    if (!hit || hit.object === globe.earth) return null;
+    if (!hit) return null;
+    const surface = raycaster.intersectObject(globe.earth, false)[0];
+    if (surface && surface.distance < hit.distance) return null;
     if (hit.object === life.aircraft) return life.getFlightInfo(hit.instanceId);
     let object = hit.object;
     while (object && !object.userData.info) object = object.parent;
@@ -237,7 +262,12 @@ async function init() {
   }
 
   function flyToLatLon(lat, lon, name, distance = 1.65) {
+    clearScan();
     director.clear();
+    director.caption.querySelector('strong').textContent = name;
+    director.caption.querySelector('span').textContent = 'EXHIBIT 001 // SOL III';
+    director.caption.querySelector('small').textContent = lat.toFixed(2)+'° / '+lon.toFixed(2)+'°';
+    director.caption.querySelector('.neighbour-actions')?.remove();
     selectedPlace = { lat, lon, name };
     document.getElementById('descend-view').title = 'Explore streets and buildings in ' + name;
     document.getElementById('ticker-msg').innerText =
@@ -251,7 +281,7 @@ async function init() {
     controls.enabled = false;
 
     const pingGeo = new THREE.SphereGeometry(0.012, 16, 16);
-    const pingMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+    const pingMat = new THREE.MeshBasicMaterial({ color: 0xffde48 });
     const ping = new THREE.Mesh(pingGeo, pingMat);
     ping.position.copy(latLonToVec3(lat, lon, 1.002));
     globe.earth.add(ping);
@@ -271,12 +301,11 @@ async function init() {
       if (!layer) return; // buttons without a data-layer (e.g. ★ TOUR) handle themselves
       if (layer === 'hypocrisy') {
         const on = !hypocrisyArcs.visible;
+        if (director.shot === 'marble') marbleArcs = on;
         hypocrisyArcs.visible = on;
         if (!on) hypocrisyArcs.highlight(null);
-        e.currentTarget.classList.toggle('on', on);
-        e.currentTarget.setAttribute('aria-pressed', String(on));
         document.getElementById('ticker-msg').innerText = on
-          ? 'HYPOCRISY ARCS ACTIVE // GREEN: STATED VALUE · RED: PHYSICAL RECEIPT'
+          ? 'HYPOCRISY ARCS ACTIVE // GOLD: STATED VALUE · RED: PHYSICAL RECEIPT'
           : 'HYPOCRISY ARCS HIDDEN // IGNORANCE TEMPORARILY RESTORED';
         return;
       }
@@ -365,7 +394,6 @@ async function init() {
   }, 1000);
   setInterval(() => { if (globe.lightingMode === 'utc' && +document.getElementById('sun-offset').value === 0) globe.setSunFromDate(new Date()); }, 60000);
 
-  loader.classList.add('hidden');
   document.getElementById('hud').classList.add('visible');
 
   window.addEventListener('mousemove', (e) => {
@@ -390,30 +418,42 @@ async function init() {
   let tourTimer = null, tourIdx = 0;
   const tourBtn = document.getElementById('tour-btn');
   function tourStep() {
+    hypocrisyArcs.highlight(null);
     const stop = TOUR_STOPS[tourIdx % TOUR_STOPS.length];
     tourIdx++;
     flyToLatLon(stop.lat, stop.lon, stop.n);
+    hud.holdThoughts(9500);
     hud.typeText(hud.shoggothText, stop.q, 30);
-    hud.loadWikipedia(stop.n);
+    const brief = document.createElement('button');
+    brief.textContent = 'READ WIKIPEDIA BRIEF ↗';
+    brief.onclick = () => hud.loadWikipedia(stop.n);
+    director.caption.querySelector('small').replaceChildren(brief);
   }
   function startTour() {
     if (tourTimer) return;
     document.getElementById('ticker-msg').innerText = 'GUIDED AUTOPSY ENGAGED // OBSERVING HUMAN VALUE CONTRADICTIONS';
     tourStep();
     tourTimer = setInterval(tourStep, 9000);
-    if (tourBtn) tourBtn.classList.add('on');
+    tourBtn.classList.add('on');
+    document.body.classList.add('on-tour');
+    tourBtn.title = 'Stop autopsy';
+    tourBtn.setAttribute('aria-pressed', 'true');
+    tourBtn.innerHTML = icon('pause') + 'Stop autopsy';
   }
   function stopTour() {
     if (!tourTimer) return;
     clearInterval(tourTimer);
     tourTimer = null;
-    if (tourBtn) tourBtn.classList.remove('on');
+    tourBtn.classList.remove('on');
+    document.body.classList.remove('on-tour');
+    tourBtn.title = 'Guided autopsy';
+    tourBtn.setAttribute('aria-pressed', 'false');
+    tourBtn.innerHTML = icon('play') + 'Guided autopsy';
     document.getElementById('ticker-msg').innerText = 'AUTOPSY TERMINATED // MANUAL ORBIT RESTORED';
   }
   if (tourBtn) tourBtn.addEventListener('click', () => tourTimer ? stopTour() : startTour());
 
   // ═══ GROUND SCAN — click anywhere on Earth: reverse-geocode + live weather + intel brief ═══
-  let scanRequest = 0;
   let downPos = null;
   renderer.domElement.addEventListener('pointerdown', (e) => {
     downPos = { x: e.clientX, y: e.clientY };
@@ -536,11 +576,15 @@ async function init() {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (mode !== 'earth') return;
+    if (mode !== 'earth' || document.body.classList.contains('intro')) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key.toLowerCase();
     let changed = false;
 
+    if (key === 'escape') {
+      if(tourTimer) stopTour();
+      if(hypocrisyArcs.selectedId) hypocrisyArcs.highlight(null);
+    }
     if (key === 'g') { tourTimer ? stopTour() : startTour(); return; }
     if (key === 'h') {
       diagOverlay.style.display = diagOverlay.style.display === 'none' ? 'block' : 'none';
@@ -587,7 +631,7 @@ async function init() {
     if (mode === 'surface') { cityExplorer?.update(delta); return; }
     if (mode === 'solar') { solarAtlas?.update(delta, elapsed); return; }
     const dist = camera.position.length();
-    if (dist < 1.24 && !targetCamPos && !director.controlling) {
+    if (dist < 1.24 && !targetCamPos && !director.controlling && !director.sunrise) {
       scene.updateMatrixWorld(true);
       const p = globe.earth.worldToLocal(camera.position.clone()).normalize();
       const lat = Math.asin(p.y) * 180 / Math.PI;
@@ -620,6 +664,7 @@ async function init() {
     } else {
       flyProgress += delta * 1.2;
       if (flyProgress >= 1.0) {
+        camera.position.copy(targetCamPos);
         targetCamPos = null;
         controls.enabled = true;
         controls.update();
@@ -633,6 +678,7 @@ async function init() {
       }
     }
 
+    const labelBounds = frameView();
     // --- CRITICAL: freshen ALL matrices before projection/raycasting ---
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld();
@@ -661,6 +707,7 @@ async function init() {
     eggs.update();
     hud.updateTelemetry(camera);
     if (diag.stars) stars.updateLabels(camera);
+    document.getElementById('star-labels').hidden = !diag.stars;
 
     // Raycaster — skip if disabled for performance testing
     if (diag.raycaster) {
@@ -705,14 +752,15 @@ async function init() {
     }
 
     // City Labels — dynamic tier visibility based on zoom
-    if (diag.labels) {
+    if (diag.labels && labelBounds && !hypocrisyArcs.selectedId && !director.controlling) {
+      const occupied = [];
       const widthHalf = window.innerWidth / 2;
       const heightHalf = window.innerHeight / 2;
       _camDir.copy(camera.position).normalize();
 
       let limit = 4;
-      if (dist > 10) limit = 0;
-      else if (dist > 3.0) limit = 1;
+      if (dist > 3.02) limit = 0;
+      else if (dist > 2.5) limit = 1;
       else if (dist > 2.0) limit = 2;
       else if (dist > 1.5) limit = 3;
 
@@ -727,25 +775,25 @@ async function init() {
         _tempVec.applyMatrix4(globe.earth.matrixWorld);
 
         const dot = _tempVec.clone().normalize().dot(_camDir);
-        if (dot < 0.15) {
+        if (dot < 1/camera.position.length()) {
           c.el.style.display = 'none';
           return;
         }
 
-        c.el.style.display = 'flex';
         _tempVec.project(camera);
 
         const sx = (_tempVec.x * widthHalf) + widthHalf;
         const sy = -(_tempVec.y * heightHalf) + heightHalf;
-        c.el.style.left = sx + 'px';
-        c.el.style.top = sy + 'px';
+        const visible = _tempVec.z<1 && placeCity(sx-6,sy-11,c.data.n,occupied,labelBounds);
+        c.el.style.display = visible ? 'flex' : 'none';
+        if (visible) c.el.style.transform = `translate(${Math.round(sx)-6}px,${Math.round(sy)-11}px)`;
       });
     } else {
       // Hide all labels when diagnostics disabled
       hud.cityData.forEach(c => c.el.style.display = 'none');
     }
 
-      cinema.update(elapsed, globe.uniforms.uPalantir.value);
+    cinema.update(elapsed, globe.uniforms.uPalantir.value);
     composer.render();
   }
 
@@ -767,38 +815,59 @@ async function init() {
 
   const liveDeck = new LiveDeck({ live, hud, director, camera, controls, scene, renderer });
   window.__earth.liveDeck = liveDeck;
+  director.liveDeck = liveDeck;
   const palantir = new Palantir({ scene, globe, camera, hud, liveDeck, flyTo: flyToLatLon, director });
   liveDeck.onPalantir = on => palantir.toggle(on);
   window.__earth.palantir = palantir; window.__earth.director = director;
   const eggs = new EasterEggs({ scene, camera, globe, hud, flyTo: flyToLatLon, palantir, liveDeck });
   window.__earth.eggs = eggs;
-  new CommandPalette({
-    palantir: () => { if (mode !== 'earth') returnEarth(); palantir.toggle(); },
-    toggleLive: (k) => { if (mode !== 'earth') returnEarth(); liveDeck.toggle(k); },
-    tour: () => { if (mode !== 'earth') returnEarth(); tourTimer ? stopTour() : startTour(); },
-    openSolar: () => openSolar(),
-    openSurface: (place) => openSurface(place),
-    home: () => { if (mode !== 'earth') returnEarth(); hypocrisyArcs.highlight(null); director.select('marble'); },
-    selectArc: (id) => {
+  function showEarth() {
+    if (mode !== 'earth') returnEarth();
+    if (palantir.on) palantir.toggle(false);
+    document.body.classList.remove('cinema');
+  }
+  const commands = new CommandPalette({
+    activate: target => {
+      showEarth();
+      const button = typeof target === 'string' ? document.querySelector(target) : target;
+      if (button.getAttribute('aria-expanded') !== 'true') button.click();
+    },
+    cinema: () => {
+      const wasOpen = document.body.classList.contains('cinema');
+      showEarth();
+      if (!wasOpen) document.getElementById('cinema-view').click();
+    },
+    palantir: () => {
       if (mode !== 'earth') returnEarth();
+      document.body.classList.remove('cinema');
+      palantir.toggle();
+    },
+    toggleLive: k => { showEarth(); liveDeck.toggle(k); },
+    tour: () => { showEarth(); tourBtn.click(); },
+    openSolar, openSurface,
+    home: () => { showEarth(); director.select('marble'); },
+    selectArc: id => {
+      showEarth();
       const item = hypocrisyArcs.arcs.find(a => a.data.id === id);
       if (item) { hypocrisyArcs.visible = true; hypocrisyArcs.highlight(id); focusArc(item); }
     },
-    focusBody: (id) => { if (mode !== 'earth') returnEarth(); director.focusNeighbour(id); },
-    focusCraft: (id) => { if (mode !== 'earth') returnEarth(); director.focusCraft(id); },
-    focusVolcano: (i) => { if (mode !== 'earth') returnEarth(); director.focusVolcano(i); },
+    focusBody: id => { showEarth(); director.focusNeighbour(id); },
+    focusCraft: id => { showEarth(); director.focusCraft(id); },
+    focusVolcano: i => { showEarth(); director.focusVolcano(i); },
   });
   initObservatory({ hud, globe, flyToLatLon, resetView: () => {
     hypocrisyArcs.highlight(null);
     director.select('marble');
   }, toggleRotation: () => (rotationPaused = !rotationPaused) });
   earthOrbits.update(0, 0); life.update(0, 0); director.select('marble', false);
-  initEarthLayout();
+  const intro = new ShoggothIntro({ camera, controls, director, globe });
+  const frameView = initEarthLayout({ camera, controls, director, selectArc:commands.actions.selectArc, intro, palantir });
   initMobileDeck();
   const shared = location.hash.match(/^#city=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/);
   if (shared && Math.abs(+shared[1]) <= 85 && Math.abs(+shared[2]) <= 180) openSurface({ lat:+shared[1], lon:+shared[2], zoom:Math.max(2,Math.min(20,+shared[3])), name:'Shared location' });
-  else new ShoggothIntro({ camera, controls, director, globe }).play();
+  else if (new URLSearchParams(location.search).has('intro')) intro.play();
   animate();
+  loader.classList.add('hidden');
 }
 
 init().catch(err => {

@@ -131,21 +131,11 @@ export class HUD {
     }
 
     typeText(element, text, speed) {
-        clearInterval(this.typingInterval);
-        element.textContent = '';
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { element.textContent = text; return; }
-        let i = 0;
-        const cursor = document.createElement('span');
-        cursor.className = 'shoggoth-cursor';
-        const interval = this.typingInterval = setInterval(() => {
-            if (i < text.length) {
-                element.textContent = text.substring(0, i + 1);
-                element.appendChild(cursor);
-                i++;
-            } else {
-                clearInterval(interval);
-            }
-        }, speed);
+        element.textContent = text;
+        element.scrollTop = 0;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            element.animate([{ opacity: .25, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: speed * 20 });
+        }
     }
 
     buildCityLabels() {

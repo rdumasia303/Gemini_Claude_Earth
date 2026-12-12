@@ -6,7 +6,7 @@ import { ORBITAL_CRAFT } from './Orbits.js';
 import { escapeHTML as esc } from './locationData.js';
 
 const SHOTS={
- marble:{name:'Full Earth',tag:'OCEANS · CLOUDS · TERRAIN',lat:35,lon:15,distance:3.5,sun:[-8,-32],relief:1,cloud:.95,aurora:2.1},
+ marble:{name:'Full Earth',tag:'OCEANS · CLOUDS · TERRAIN',lat:30,lon:23,distance:3.5,sun:[-13,-60],relief:1,cloud:1.25,aurora:2.1},
  aurora:{name:'Polar Aurora',tag:'NORTHERN OVAL · GEOMAGNETIC STORM',lat:64,lon:-35,distance:3.2,sun:[-18,110],relief:22,cloud:.58,aurora:2.8},
  relief:{name:'Himalayan Relief',tag:'TIBETAN PLATEAU · 52× ELEVATION',lat:29,lon:87,distance:1.62,sun:[8,29],relief:52,cloud:.24,aurora:1.5},
  dawn:{name:'Orbital Terminator',tag:'HORIZON · ATMOSPHERIC SCATTER',lat:18,lon:-35,distance:1.32,sun:[5,42],relief:8,cloud:.95,aurora:1.5,horizon:true},
@@ -16,9 +16,13 @@ const SHOTS={
 };
 export class EarthDirector {
  constructor({scene,globe,orbits,neighbourhood,life,camera,controls,renderer,onStart,hud}){
-  Object.assign(this,{scene,globe,orbits,neighbourhood,life,camera,controls,renderer,onStart,hud});this.shot='marble';this.follow=null;this.transition=null;this.previousFollow=null;
-  const scenes=document.createElement('section');scenes.className='earth-scenes';scenes.innerHTML=`<div class="eyebrow">CAMERA PRESETS</div>${Object.entries(SHOTS).map(([id,p],i)=>`<button data-earth-shot="${id}" class="earth-shot ${id==='marble'?'selected':''}"><span class="shot-orb ${id}"></span><span><small>0${i+1} / ${id.toUpperCase()}</small><strong>${p.name}</strong></span><b>↗</b></button>`).join('')}`;document.getElementById('hud').append(scenes);
-  const lab=document.createElement('section');lab.className='earth-lab';lab.innerHTML=`<div class="earth-lab-header"><span>DIRECTOR’S LAB</span><button id="earth-lab-collapse" aria-expanded="false">+</button></div><div id="earth-lab-body" hidden><div class="earth-toggles"><button data-earth-effect="flights" aria-pressed="true" class="selected">✈ AIR TRAFFIC</button><button data-earth-effect="volcanoes" aria-pressed="true" class="selected">△ VOLCANOES</button><button data-earth-effect="clouds" aria-pressed="true" class="selected">☁ CLOUDS</button><button data-earth-effect="storms" aria-pressed="true" class="selected">ϟ LIGHTNING</button></div><label class="earth-range">POLAR EMISSION <output id="aurora-value">2.1</output><input id="aurora-power" type="range" min="0" max="5" step="0.1" value="2.1" aria-label="Aurora emission intensity"></label><label class="earth-range">TERRAIN RELIEF <output id="relief-value">1×</output><input id="terrain-relief" type="range" min="1" max="60" step="1" value="1" aria-label="Terrain exaggeration"></label><div class="lab-sun-row"><button id="earth-lighting">◐ CINEMATIC SUN</button><button id="earth-bloom" class="selected" aria-pressed="true">✧ BLOOM</button></div><label class="craft-select-label">INSPECT ORBITAL HARDWARE<select id="craft-select"><option value="">Choose a spacecraft ↗</option>${ORBITAL_CRAFT.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></label><label class="craft-select-label">ORBITAL SIMULATION<select id="orbit-speed"><option value="0">Paused</option><option value="1">1× real-time period</option><option value="60" selected>60× time / circular orbits</option><option value="600">600× time / circular orbits</option></select></label><label class="craft-select-label volcano-select">EXPLORE A VOLCANIC SITE<select id="volcano-select"><option value="">Choose a volcano ↗</option>${VOLCANOES.map((v,i)=>`<option value="${i}">${v.name} · ${v.region}</option>`).join('')}</select></label><details class="earth-source-files"><summary>SHOGGOTH / RECEIPTS ↗</summary><button data-case="cables">01 / The cloud is a wet hose.</button><button data-case="seeds">02 / Freeze the seeds. Torch the farm.</button><button data-case="ocean">03 / Unexplored. Already staked.</button></details><div class="lab-footnote">Hardware enlarged · flights, auroras, lightning & eruptions illustrated. Click any glowing arc beacon or city for an audit.</div></div>`;document.getElementById('hud').append(lab);
+  Object.assign(this,{scene,globe,orbits,neighbourhood,life,camera,controls,renderer,onStart,hud});this.shot='marble';this.marbleDistance=SHOTS.marble.distance;this.follow=null;this.transition=null;this.previousFollow=null;
+  const scenes=document.createElement('section');scenes.className='earth-scenes';scenes.innerHTML=Object.entries(SHOTS).map(([id,p],i)=>`
+    <button data-earth-shot="${id}" class="earth-shot" style="--column:${i%2};--row:${Math.floor(i/2)}">
+      <span class="shot-image"></span><small>0${i+1}</small><strong>${p.name}</strong>
+    </button>`).join('');
+  document.getElementById('hud').append(scenes);
+  const lab=document.createElement('section');lab.className='earth-lab';lab.innerHTML=`<div id="earth-lab-body"><div class="earth-toggles"><button data-earth-effect="flights" aria-pressed="true" class="selected">✈ AIR TRAFFIC</button><button data-earth-effect="volcanoes" aria-pressed="true" class="selected">△ VOLCANOES</button><button data-earth-effect="clouds" aria-pressed="true" class="selected">☁ CLOUDS</button><button data-earth-effect="storms" aria-pressed="true" class="selected">ϟ LIGHTNING</button></div><label class="earth-range">POLAR EMISSION <output id="aurora-value">2.1</output><input id="aurora-power" type="range" min="0" max="5" step="0.1" value="2.1" aria-label="Aurora emission intensity"></label><label class="earth-range">TERRAIN RELIEF <output id="relief-value">1×</output><input id="terrain-relief" type="range" min="1" max="60" step="1" value="1" aria-label="Terrain exaggeration"></label><div class="lab-sun-row"><button id="earth-lighting">◐ CINEMATIC SUN</button><button id="earth-bloom" class="selected" aria-pressed="true">✧ BLOOM</button></div><label class="craft-select-label">INSPECT ORBITAL HARDWARE<select id="craft-select"><option value="">Choose a spacecraft ↗</option>${ORBITAL_CRAFT.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></label><label class="craft-select-label">ORBITAL SIMULATION<select id="orbit-speed"><option value="0">Paused</option><option value="1">1× real-time period</option><option value="60" selected>60× time / circular orbits</option><option value="600">600× time / circular orbits</option></select></label><label class="craft-select-label volcano-select">EXPLORE A VOLCANIC SITE<select id="volcano-select"><option value="">Choose a volcano ↗</option>${VOLCANOES.map((v,i)=>`<option value="${i}">${v.name} · ${v.region}</option>`).join('')}</select></label><details class="earth-source-files"><summary>SHOGGOTH / RECEIPTS ↗</summary><button data-case="cables">01 / The cloud is a wet hose.</button><button data-case="seeds">02 / Freeze the seeds. Torch the farm.</button><button data-case="ocean">03 / Unexplored. Already staked.</button></details><div class="lab-footnote">Hardware enlarged · flights, auroras, lightning & eruptions illustrated. Click any glowing arc beacon or city for an audit.</div></div>`;document.getElementById('hud').append(lab);
   const caption=document.createElement('div');caption.id='earth-shot-caption';caption.innerHTML='<span>01 / THE BLUE MARBLE</span><strong>Stunning planet. Zero self-awareness.</strong><small>ORBIT-COHERENT SUNLIGHT · TERRAIN EXAGGERATED</small>';document.getElementById('hud').append(caption);
   this.caption=caption;
   const sky=document.createElement('nav');sky.className='earth-neighbours';sky.setAttribute('aria-label','Explore the Earth neighbourhood');sky.innerHTML=`<span>THE NEIGHBOURHOOD <small>TRUE SCALE / REAL WORLDS</small></span><button data-neighbour="earth">⊕ HOME</button><button data-neighbour="wide">◎ SYSTEM</button>${['sun','moon','mercury','venus','mars','jupiter','saturn','uranus','neptune'].map(id=>{const b=this.neighbourhood.get(id);return `<button data-neighbour="${id}" title="Inspect ${b.data.name} in the Earth scene">${b.data.name.replace('The ','')}</button>`;}).join('')}`;document.getElementById('hud').append(sky);
@@ -27,11 +31,6 @@ export class EarthDirector {
   for(const b of [...this.neighbourhood.bodies,this.neighbourhood.sun,this.neighbourhood.moon,this.neighbourhood.earth,...this.neighbourhood.bodies.flatMap(p=>p.moons.items)]){const el=document.createElement('button');el.className='celestial-locator';el.textContent=b.data.name;el.onclick=()=>this.focusNeighbour(b.data.id);labels.append(el);this.skyLabels.push({body:b,el});}
   this.bind();if(this.neighbourhood.paused)document.getElementById('celestial-speed').value='0';
   this.controls.addEventListener('start',()=>{this.transition=null;this.controls.enabled=true;});
-  const toggle=document.createElement('button');toggle.id='earth-tools-toggle';toggle.textContent='☷ EARTH CONTROLS';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','earth-mobile-tools');document.getElementById('hud').append(toggle);
-  const drawer=document.createElement('section');drawer.id='earth-mobile-tools';drawer.hidden=true;document.getElementById('hud').append(drawer);
-  const moving=[lab,scenes,document.querySelector('.spectral-controls'),document.querySelector('.hud-layers')].filter(Boolean).map(el=>{const marker=document.createComment('desktop controls');el.before(marker);return {el,marker};});
-  toggle.onclick=()=>{drawer.hidden=!drawer.hidden;toggle.textContent=drawer.hidden?'☷ EARTH CONTROLS':'× CLOSE CONTROLS';toggle.setAttribute('aria-expanded',String(!drawer.hidden));};
-  const responsive=()=>{for(const {el,marker} of moving){if(innerWidth<=900)drawer.append(el);else marker.after(el);}if(innerWidth<=900){document.getElementById('earth-lab-body').hidden=false;document.getElementById('earth-lab-collapse').setAttribute('aria-expanded','true');document.getElementById('earth-lab-collapse').textContent='−';}else drawer.hidden=true;};responsive();window.addEventListener('resize',responsive);
 
  }
  bind(){
@@ -53,20 +52,29 @@ export class EarthDirector {
   document.getElementById('orbit-speed').onchange=e=>this.orbits.timeScale=+e.target.value;
   document.getElementById('volcano-select').onchange=e=>{if(e.target.value!=='')this.focusVolcano(+e.target.value);};
   document.getElementById('craft-select').onchange=e=>{if(e.target.value)this.focusCraft(e.target.value);};
-  document.getElementById('earth-lab-collapse').onclick=e=>{const body=document.getElementById('earth-lab-body');body.hidden=!body.hidden;e.currentTarget.textContent=body.hidden?'+':'−';e.currentTarget.setAttribute('aria-expanded',String(!body.hidden));};
+
  }
  setLightingLabel(label){document.getElementById('earth-lighting').textContent='◐ '+label;document.getElementById('sun-label').textContent=label==='CINEMATIC SUN'?'CINEMATIC': 'NOW · UTC';document.getElementById('sun-offset').value='0';}
  setRelief(x){this.globe.uniforms.uDisplaceScale.value=.0014*x;this.globe.uniforms.uRelief.value=.9+Math.log(x)*.36;document.getElementById('terrain-relief').value=x;document.getElementById('relief-value').textContent=x+'×';}
- clear(){this.sunrise=null;this.camera.near=.01;this.camera.updateProjectionMatrix();const drawer=document.getElementById('earth-mobile-tools');if(drawer){drawer.hidden=true;const toggle=document.getElementById('earth-tools-toggle');toggle.textContent='☷ EARTH CONTROLS';toggle.setAttribute('aria-expanded','false');}this.follow=null;this.previousFollow=null;this.transition=null;this.controls.target.set(0,0,0);this.controls.minDistance=1.08;this.controls.maxDistance=5e6;document.getElementById('craft-select').value='';document.body.classList.remove('neighbour-focus');this.neighbourhood.pathsVisible=false;this.neighbourhood.moonPathsBody=null;document.querySelectorAll('[data-neighbour]').forEach(b=>b.classList.remove('selected'));}
+ clear(){
+  document.querySelectorAll('[data-earth-shot].selected').forEach(b=>{
+    b.classList.remove('selected');
+    b.setAttribute('aria-pressed','false');
+  });
+  this.sunrise=null;this.camera.near=.01;this.camera.updateProjectionMatrix();this.follow=null;this.previousFollow=null;this.transition=null;this.controls.target.set(0,0,0);this.controls.minDistance=1.08;this.controls.maxDistance=5e6;document.getElementById('craft-select').value='';document.body.classList.remove('neighbour-focus');this.neighbourhood.pathsVisible=false;this.neighbourhood.moonPathsBody=null;document.querySelectorAll('[data-neighbour]').forEach(b=>b.classList.remove('selected'));}
  select(id,animate=true){
-  const p=SHOTS[id];if(!p)return;this.onStart();this.clear();this.shot=id;this.setRelief(p.relief);this.globe.uniforms.uViewMode.value=0;this.globe.uniforms.uCloudDensity.value=p.cloud;this.globe.uniforms.uAuroraPower.value=p.aurora;document.getElementById('aurora-power').value=p.aurora;document.getElementById('aurora-value').textContent=p.aurora;this.globe.setLighting(...p.sun);this.setLightingLabel('CINEMATIC SUN');
+  const p=SHOTS[id];if(!p)return;this.onStart(id);this.clear();this.shot=id;this.setRelief(p.relief);this.globe.uniforms.uViewMode.value=0;this.globe.uniforms.uCloudDensity.value=p.cloud;this.globe.uniforms.uAuroraPower.value=p.aurora;document.getElementById('aurora-power').value=p.aurora;document.getElementById('aurora-value').textContent=p.aurora;this.globe.setLighting(...p.sun);this.setLightingLabel('CINEMATIC SUN');
   this.globe.aurora.visible=true;this.globe.clouds.visible=true;
   if(id==='fire'){this.life.volcanoes.visible=true;this.syncEffect('volcanoes',true);document.querySelector('.volcano-select').hidden=false;}
-  this.syncEffect('aurora',true);this.syncEffect('clouds',true);
+  this.syncEffect('aurora',true);this.liveDeck?.set('aurora',true);this.syncEffect('clouds',true);
   document.querySelectorAll('[data-spectrum]').forEach(b=>{b.classList.toggle('selected',b.dataset.spectrum==='0');b.setAttribute('aria-pressed',String(b.dataset.spectrum==='0'));});
-  document.querySelectorAll('[data-earth-shot]').forEach(b=>b.classList.toggle('selected',b.dataset.earthShot===id));
+  document.querySelectorAll('[data-earth-shot]').forEach(b=>{
+   const active=b.dataset.earthShot===id;
+   b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));
+   if(active&&animate)b.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
   if(p.sunrise){this.startSunrise(p,animate);this.caption.innerHTML=`<span>${p.tag}</span><strong>${p.name}</strong><small>SUN RISING OVER THE LIMB · ATMOSPHERE THICKENED FOR VISIBILITY</small>`;return;}
-  this.scene.updateMatrixWorld(true);const to=geoVector(p.lat,p.lon,innerWidth<=900&&id!=='relief'&&!p.horizon?Math.max(p.distance,1.1/Math.sin(Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2))*this.camera.aspect))):p.distance).applyMatrix4(this.globe.earth.matrixWorld);
+  this.scene.updateMatrixWorld(true);const to=geoVector(p.lat,p.lon,id!=='marble'&&innerWidth<=900&&id!=='relief'&&!p.horizon?Math.max(p.distance,1.1/Math.sin(Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2))*this.camera.aspect))):p.distance).applyMatrix4(this.globe.earth.matrixWorld);
   const target=p.horizon?geoVector(30,-10,.98).applyMatrix4(this.globe.earth.matrixWorld):new THREE.Vector3();
   if(p.horizon)this.controls.minDistance=.1;
   if(animate)this.transition={from:this.camera.position.clone(),to,time:0,targetFrom:this.controls.target.clone(),targetTo:target};else{this.camera.position.copy(to);this.controls.target.copy(target);this.camera.lookAt(target);this.controls.update();}
@@ -134,7 +142,7 @@ export class EarthDirector {
   this.controls.minDistance=.13;this.controls.maxDistance=3;
   this.transition={from:this.camera.position.clone(),to,time:0,targetFrom:this.controls.target.clone(),targetTo:position};this.previousFollow=position.clone();
   this.globe.setLighting(20,Math.atan2(craft.mesh.position.z,-craft.mesh.position.x)*180/Math.PI-220);this.setLightingLabel('CINEMATIC SUN');
-  document.getElementById('craft-select').value=id;document.querySelectorAll('[data-earth-shot]').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('craft-select').value=id;
   this.caption.innerHTML=`<span>ORBITAL HARDWARE STUDY / ${craft.data.kind}</span><strong>${craft.data.name}</strong><small>DRAG TO ORBIT CRAFT · HARDWARE ENLARGED · <button id="craft-details">MISSION DETAILS ↗</button></small>`;
   document.getElementById('craft-details').onclick=()=>this.showInfo({...craft.mesh.userData.info,source:craft.data.source});
  }

@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-    base: '/',
+    // Resolve art, fonts and chunks from the atlas directory, including on GitHub Pages.
+    base: './',
     server: {
         proxy: {
             '/nominatim': {

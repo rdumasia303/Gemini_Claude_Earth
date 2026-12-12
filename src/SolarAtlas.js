@@ -10,7 +10,7 @@ import { BODIES as BODY_DATA } from './planetData.js';
 import { AU,EARTH_KM,epochDays,heliocentric,ROTATION_DAYS } from './celestialPhysics.js';
 import { naturalMaterial,bindSun } from './NaturalMaterial.js';
 import { PlanetMoons } from './PlanetMoons.js';
-import { LITE_GRAPHICS, sharedTexture } from './textureCache.js';
+import { LITE_GRAPHICS, sharedTexture, textureURL } from './textureCache.js';
 // This atlas is a staged playground. EarthNeighbourhood retains physical scale.
 const BODIES=BODY_DATA.map(p=>({...p}));
 const PLAYGROUND_NOTE='SOLAR PLAYGROUND · ENLARGED WORLDS & COMPRESSED ORBITS · NOT TO SCALE';
@@ -52,9 +52,9 @@ export class SolarAtlas {
       <div class="solar-actions"><button id="solar-overview" class="selected">◎ SYSTEM</button><button id="solar-inner">INNER WORLDS</button><button id="solar-compare">◐ TRUE SIZE</button><button id="solar-notes" aria-expanded="false" aria-controls="planet-dossier">FIELD NOTES</button><button id="solar-return">⊕ EARTH ORBIT</button></div>
       <div class="solar-explore"><button id="solar-refocus">↺ RECENTER</button><button id="solar-zoom-in" aria-label="Zoom in">＋</button><button id="solar-zoom-out" aria-label="Zoom out">−</button><select id="solar-moons" aria-label="Explore natural moons" hidden></select><span>Drag to orbit · scroll or pinch to zoom</span></div><aside id="planet-dossier"></aside><div id="planet-labels"></div>
       <div class="solar-time"><button id="solar-pause" aria-label="Pause orbital simulation">${this.paused?'▶':'Ⅱ'}</button><label>ORBITAL TIME <select id="solar-speed"><option value="0.000011574074074">Real time</option><option value="0.005" selected>Gentle · 1 day / 200 sec</option><option value="0.05">Explore · 1 day / 20 sec</option><option value="1">Fast · 1 day / sec</option><option value="30">Timelapse · 30 days / sec</option></select></label><span id="solar-elapsed">T + 0 DAYS</span><button id="solar-reset-time">RESET</button></div>
-      <footer class="solar-footer"><nav class="planet-dock" aria-label="Explore a planet">${BODIES.map((p,i)=>`<button data-planet="${p.id}" style="--planet-color:#${p.color.toString(16).padStart(6,'0')}"><span class="planet-preview" style="background-image:url('${import.meta.env.BASE_URL}textures/${p.texture}')"></span><small>${i===0?'SOL':String(i).padStart(2,'0')}</small><strong>${p.name.replace('The ','')}</strong></button>`).join('')}</nav><div class="solar-scale-note" id="solar-scale-note">SOLAR PLAYGROUND · ENLARGED WORLDS & COMPRESSED ORBITS · NOT TO SCALE</div></footer>`;
+      <footer class="solar-footer"><nav class="planet-dock" aria-label="Explore a planet">${BODIES.map((p,i)=>`<button data-planet="${p.id}" style="--planet-color:#${p.color.toString(16).padStart(6,'0')}"><span class="planet-preview" style="background-image:url('${textureURL(p.texture)}')"></span><small>${i===0?'SOL':String(i).padStart(2,'0')}</small><strong>${p.name.replace('The ','')}</strong></button>`).join('')}</nav><div class="solar-scale-note" id="solar-scale-note">SOLAR PLAYGROUND · ENLARGED WORLDS & COMPRESSED ORBITS · NOT TO SCALE</div></footer>`;
     this.root.querySelectorAll('[data-planet]').forEach(b=>b.onclick=()=>this.focus(b.dataset.planet));
-    this.root.querySelector('#solar-inner').onclick=()=>{this.overview();this.travel(new THREE.Vector3(0,32,48).multiplyScalar(Math.max(1,1/this.camera.aspect)),new THREE.Vector3());this.root.querySelector('#solar-title').textContent='The inner worlds.';};
+    this.root.querySelector('#solar-inner').onclick=()=>{this.overview();this.root.querySelector('#solar-overview').classList.remove('selected');this.root.querySelector('#solar-inner').classList.add('selected');this.travel(new THREE.Vector3(0,32,48).multiplyScalar(Math.max(1,1/this.camera.aspect)),new THREE.Vector3());this.root.querySelector('#solar-title').textContent='The inner worlds.';};
     this.root.querySelector('#solar-overview').onclick=()=>this.overview();
     this.root.querySelector('#solar-compare').onclick=()=>this.setCompare(!this.compare);
     this.root.querySelector('#solar-notes').onclick=()=>{const open=this.root.classList.toggle('notes-open');this.root.querySelector('#solar-notes').setAttribute('aria-expanded',String(open));};
@@ -81,7 +81,25 @@ export class SolarAtlas {
       const body={data,group,mesh,axis};this.bodies.push(body);
       if(data.id==='sun')this.addCorona(group,data.r);
       if(data.atmo){
-        const shell=new THREE.Mesh(new THREE.SphereGeometry(data.r*1.026,LITE_GRAPHICS?40:64,LITE_GRAPHICS?28:48),logMaterial({vertexShader:surfaceVertex,fragmentShader:`uniform vec3 uColor;varying vec3 vNormal;varying vec3 vWorld;void main(){float rim=pow(1.-abs(dot(normalize(cameraPosition-vWorld),normalize(vNormal))),3.);gl_FragColor=vec4(uColor*1.5,rim*.42);}`,uniforms:{uColor:{value:new THREE.Color(data.atmo)}},side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));group.add(shell);
+        // The light falls off on both sides of the limb. Sharing the surface
+        // light uniform also keeps the rim on the sunlit side during comparison.
+        const atmosphere = logMaterial({
+          vertexShader: surfaceVertex,
+          fragmentShader: `
+            uniform vec3 uColor, uSun;
+            varying vec3 vNormal, vWorld;
+            void main() {
+              vec3 N = normalize(vNormal);
+              vec3 V = normalize(cameraPosition-vWorld);
+              float radius = length(cross(N,V)) * 1.045;
+              float scatter = exp(-abs(radius-1.) * 88.) * (1.-smoothstep(1.02,1.045,radius));
+              float day = smoothstep(-.15,.67,dot(N,normalize(uSun-vWorld)));
+              gl_FragColor = vec4(uColor, scatter * (.022 + .56*day));
+            }`,
+          uniforms: {uColor:{value:new THREE.Color(data.atmo)}, uSun:mat.uniforms.uSun},
+          transparent:true, blending:THREE.AdditiveBlending, depthWrite:false
+        });
+        group.add(new THREE.Mesh(new THREE.SphereGeometry(data.r*1.045,96,64),atmosphere));
       }
       if(data.rings)this.addRings(body);
       if(data.id!=='sun')this.bindBodyLight(mesh);
@@ -121,25 +139,28 @@ export class SolarAtlas {
   }
   createStars(){
     let seed=83;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-    const pos=[],colors=[];for(let i=0;i<(LITE_GRAPHICS?4000:10000);i++){const z=rand()*2-1,a=rand()*Math.PI*2,r=(220+rand()*200)*AU,rr=Math.sqrt(1-z*z);pos.push(Math.cos(a)*rr*r,z*r,Math.sin(a)*rr*r);const b=.25+rand()*.75;colors.push(b*(.75+rand()*.25),b*(.8+rand()*.2),b);}
+    const pos=[],colors=[];for(let i=0;i<(LITE_GRAPHICS?10000:20000);i++){const z=rand()*2-1,a=rand()*Math.PI*2,r=(220+rand()*200)*AU,rr=Math.sqrt(1-z*z);pos.push(Math.cos(a)*rr*r,z*r,Math.sin(a)*rr*r);const b=.25+rand()*.75;colors.push(b*(.75+rand()*.25),b*(.8+rand()*.2),b);}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
     this.scene.add(new THREE.Points(geo,logMaterial({vertexShader:`attribute vec3 color;varying vec3 vColor;void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=1.+color.r*1.5;}`,fragmentShader:`varying vec3 vColor;void main(){float d=length(gl_PointCoord-.5);float a=1.-smoothstep(.1,.5,d);gl_FragColor=vec4(vColor,a);}`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
-    const sky=new THREE.Mesh(new THREE.SphereGeometry(1e7,LITE_GRAPHICS?32:48,LITE_GRAPHICS?24:32),new THREE.MeshBasicMaterial({map:this.texture('milkyway_8k.jpg'),side:THREE.BackSide,color:0x394b65,depthWrite:false}));sky.rotation.set(.6,0,.7);this.scene.add(sky);
+    const sky=new THREE.Mesh(new THREE.SphereGeometry(1e7,LITE_GRAPHICS?32:48,LITE_GRAPHICS?24:32),new THREE.MeshBasicMaterial({map:this.texture('milkyway_8k.jpg'),side:THREE.BackSide,color:0x8d9cca,depthWrite:false}));sky.rotation.set(.6,0,.7);this.scene.add(sky);
   }
   createBelt(){
     const pos=[];for(let i=0;i<(LITE_GRAPHICS?3000:6500);i++){const a=i*2.399963,fract=Math.sin(i*127.1)*43758.5453,r=22+(fract-Math.floor(fract))*2.5;pos.push(Math.cos(a)*r,Math.sin(i*42.73)*.3,Math.sin(a)*r);}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    this.belt=new THREE.Points(geo,new THREE.PointsMaterial({color:0x93867b,size:1.5,sizeAttenuation:false,transparent:true,opacity:.55,depthWrite:false}));// Match the ecliptic-to-equatorial tilt used by playgroundPosition.
+    this.belt=new THREE.Points(geo,new THREE.PointsMaterial({color:0x93867b,size:1.5,sizeAttenuation:false,transparent:true,opacity:.24,depthWrite:false}));// Match the ecliptic-to-equatorial tilt used by playgroundPosition.
     this.belt.rotation.x=THREE.MathUtils.degToRad(23.43928);this.scene.add(this.belt);
   }
   positionBodies(){
-    let x=-18;
+    let x=-20;
     for(const b of this.bodies){
       if(this.compare){
-        if(b.data.id==='sun'){b.group.visible=false;continue;}
-        const radius=b.data.km/69911*3;x+=radius+1.5;b.group.position.set(x,0,0);x+=radius;b.group.scale.setScalar(radius/b.data.r);
+        b.group.visible=b.data.id!=='sun';
+        if(!b.group.visible)continue;
+        const radius=b.data.km/69911*3;
+        x+=radius+(b.data.id==='saturn'||b.data.id==='uranus'?3.4:1.5);
+        b.group.position.set(x,0,0);x+=radius;b.group.scale.setScalar(radius/b.data.r);
       }else{
-        b.group.visible=true;b.group.scale.setScalar(1);b.group.position.set(...playgroundPosition(b.data,this.epoch+this.days));
+        b.group.visible=!this.focused||b===this.focused;b.group.scale.setScalar(1);b.group.position.set(...playgroundPosition(b.data,this.epoch+this.days));
       }
     }
   }
@@ -172,12 +193,19 @@ export class SolarAtlas {
   focus(id){
     if(this.compare)this.setCompare(false,false);
     const body=this.bodies.find(b=>b.data.id===id);if(!body)return;
+    this.root.querySelector('#solar-inner').classList.remove('selected');
+    this.root.querySelector('#planet-dossier').scrollTop=0;
     this.camera.near=.01;this.camera.updateProjectionMatrix();this.moonFocus=null;this.showMoonPaths=false;this.focused=body;this.orbits.visible=false;this.belt.visible=false;
     const center=body.group.position.clone(),r=body.data.r;
     const towardSun=center.clone().negate().normalize();
     const tangent=new THREE.Vector3(-towardSun.z,0,towardSun.x);
     const dir=id==='sun'?new THREE.Vector3(0,.25,1):towardSun.clone().multiplyScalar(.9).addScaledVector(tangent,.65).add(new THREE.Vector3(0,.4,0)).normalize();
-    const distance=this.fitDistance(body.data.rings?r*(body.data.id==='saturn'?140180:51149)/body.data.km:r);
+    if (id==='saturn') {
+      // Keep the ring plane in view as Saturn moves around the Sun.
+      const pole = new THREE.Vector3(0,1,0).applyQuaternion(body.axis.quaternion);
+      dir.projectOnPlane(pole).normalize().addScaledVector(pole,.38).normalize();
+    }
+    const distance=(id==='saturn' && innerWidth>900 ? .76 : 1)*this.fitDistance(body.data.rings?r*(body.data.id==='saturn'?140180:51149)/body.data.km:r);
     this.controls.minDistance=r*1.18;this.controls.maxDistance=5e6;
     this.travel(center.clone().addScaledVector(dir,distance),center);
     this.root.querySelector('#solar-title').textContent=body.data.name;
@@ -201,6 +229,7 @@ export class SolarAtlas {
     this.root.querySelector('#solar-overview').classList.add('selected');this.root.querySelectorAll('[data-planet]').forEach(b=>b.classList.remove('selected'));this.showOverviewInfo();
   }
   setCompare(enabled,travel=true){
+    this.root.querySelector('#solar-inner').classList.remove('selected');
     this.controls.enablePan=enabled;this.root.querySelectorAll('[data-planet]').forEach(b=>b.classList.remove('selected'));this.root.querySelector('#solar-overview').classList.toggle('selected',!enabled);this.compare=enabled;this.focused=null;this.moonFocus=null;this.root.classList.remove('body-focused');this.root.classList.toggle('size-comparison',enabled);this.root.querySelector('#solar-moons').hidden=true;this.orbits.visible=!enabled;this.belt.visible=!enabled;this.positionBodies();
     this.root.querySelector('#solar-compare').classList.toggle('selected',enabled);
     this.root.querySelector('#solar-scale-note').textContent=enabled?'TRUE RELATIVE RADII · ARRANGED SPACING & STUDIO LIGHT · SUN EXCLUDED':'SOLAR PLAYGROUND · ENLARGED WORLDS & COMPRESSED ORBITS · NOT TO SCALE';
@@ -219,6 +248,14 @@ export class SolarAtlas {
     const previous=follow?.getWorldPosition(new THREE.Vector3());
     if(!this.paused&&!this.compare)this.days=Math.min(epochDays(Date.UTC(2049,11,31))-this.epoch,this.days+delta*this.speed);
     this.positionBodies();
+    const desktop=innerWidth>900;
+    const offset = desktop ? (this.compare ? 0 : -.085) : 0;
+    const zoom = desktop ? (this.focused ? 1.22 : this.compare ? 1 : .81) : 1;
+    const vertical = desktop && !this.compare ? .067 : 0;
+    if (!this.camera.view?.enabled || this.camera.zoom!==zoom || this.camera.view.offsetX!==innerWidth*offset) {
+      this.camera.zoom=zoom;
+      this.camera.setViewOffset(innerWidth,innerHeight,innerWidth*offset,innerHeight*vertical,innerWidth,innerHeight);
+    }
     for(const b of this.bodies){
       if(b.data.id!=='sun'){b.mesh.rotation.y=this.days/Math.abs(ROTATION_DAYS[b.data.id])*Math.PI*2;b.moons?.update(this.days,this.focused===b&&this.showMoonPaths);if(b.moons)b.moons.group.visible=!this.compare;}
       else b.mesh.material.uniforms.uTime.value=matchMedia('(prefers-reduced-motion: reduce)').matches?0:elapsed;
@@ -236,15 +273,16 @@ export class SolarAtlas {
       if(t===1)this.transition=null;
     }else this.controls.update();this.scene.updateMatrixWorld(true);this.camera.updateMatrixWorld();
     const v=new THREE.Vector3(),occupied=[];
+    if (desktop && !this.focused) occupied.push(this.root.querySelector('.solar-heading').getBoundingClientRect());
     for(const b of this.bodies){
       v.copy(b.group.position);v.y+=b.data.r*b.group.scale.x*1.3;v.project(this.camera);
       const visible=b.group.visible&&v.z<1&&v.z>-1&&Math.abs(v.x)<.96&&Math.abs(v.y)<.85&&(!this.focused||this.focused===b);
-      const box=visible&&!this.focused?placeLabel((v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,b.label.offsetWidth||85,30,occupied,{left:16,top:innerWidth<900?265:180,right:innerWidth-16,bottom:innerHeight-210}):null;
+      const box=visible&&!this.focused?placeLabel((v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,b.label.offsetWidth||85,30,occupied,{left:16,top:innerWidth<=900?165:148,right:innerWidth-16,bottom:innerHeight-(innerWidth<=900?100:180)}):null;
       b.label.style.display=box?'block':'none';if(box){b.label.style.left=box.x+'px';b.label.style.top=box.y+'px';}
     }
     for(const body of this.bodies)for(const moon of body.moons?.items||[]){moon.mesh.getWorldPosition(v);v.project(this.camera);const visible=this.focused===body&&this.showMoonPaths&&!this.moonFocus&&v.z>-1&&v.z<1;const box=visible?placeLabel((v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,85,30,occupied,{left:16,top:innerWidth<900?265:180,right:innerWidth-16,bottom:innerHeight-280}):null;moon.label.style.display=box?'block':'none';if(box){moon.label.style.left=box.x+'px';moon.label.style.top=box.y+'px';}}
     this.root.querySelector('#solar-elapsed').textContent=this.compare?'TIME HELD / SIZE STUDY':new Date(Date.UTC(2000,0,1,12)+(this.epoch+this.days)*86400000).toISOString().slice(0,16).replace('T',' ')+' UTC';
     this.composer.render();
   }
-  resize(){this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();this.composer.setSize(innerWidth,innerHeight);}
+  resize(){this.camera.clearViewOffset();this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();this.composer.setSize(innerWidth,innerHeight);}
 }

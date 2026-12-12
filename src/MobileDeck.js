@@ -5,7 +5,6 @@ import './mobile-deck.css';
 export function initMobileDeck(){
  const media=matchMedia('(max-width: 900px)'),decks=[];
  const configs=[
-  {mode:'earth',root:'#hud',groups:[['.live-deck','.earth-neighbours'],['#earth-mobile-tools','.celestial-controls','.view-tools','.hud-ticker'],['#earth-shot-caption']],title:()=>document.querySelector('#earth-shot-caption strong')?.textContent||'Earth',mirror:{source:'#shoggoth-text',next:'#next-thought'}},
   {mode:'solar',root:'#solar-view',groups:[['.solar-footer','.solar-actions'],['.solar-explore','.solar-time'],['#planet-dossier']]},
   {mode:'surface',root:'#surface-view',groups:[['.city-search-wrap','.surface-footer'],['.city-mode-controls'],['.city-intel']]},
  ];
@@ -22,17 +21,6 @@ export function initMobileDeck(){
   root.addEventListener('click',e=>{if(!media.matches)return;if(e.target.closest('[data-neighbour],[data-planet],[data-destination],[data-earth-shot],.nearby-place,#city-measure,#city-orbit,#neighbour-details,#solar-inner,#solar-overview,#solar-compare,#solar-return,#city-return'))close();});
   root.addEventListener('change',e=>{if(media.matches&&e.target.matches('#solar-moons,.neighbour-actions select,#volcano-select,#craft-select'))close();});
   const adapt=()=>{close();for(const {pane,items} of groups)for(const {el,anchor} of items){if(media.matches){if(el.parentElement!==pane)pane.append(el);}else if(el.previousSibling!==anchor)anchor.after(el);}};
-  if(config.title){const title=document.createElement('div');title.className='mobile-context';deck.append(title);const update=()=>title.textContent=config.title();new MutationObserver(update).observe(document.querySelector('#earth-shot-caption'),{childList:true,subtree:true});update();}
-  // The auditor never goes quiet on a phone: its live line stays on the globe in
-  // full, and a tap asks for the next paradox.
-  if(config.mirror){
-   const source=document.querySelector(config.mirror.source);
-   if(source){
-    const line=document.createElement('button');line.className='mobile-shoggoth';line.setAttribute('aria-label','Another Shoggoth paradox');line.onclick=()=>document.querySelector(config.mirror.next)?.click();deck.append(line);
-    let frame=0;const sync=()=>{frame=0;line.textContent=source.textContent;};
-    new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(sync);}).observe(source,{childList:true,subtree:true,characterData:true});sync();
-   }
-  }
   decks.push({adapt,close,isOpen:()=>open>=0});adapt();
  }
  for(const config of configs){mount(config);const root=document.querySelector(config.root);if(root)new MutationObserver(()=>mount(config)).observe(root,{childList:true});}
